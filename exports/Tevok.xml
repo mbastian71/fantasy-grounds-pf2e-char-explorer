@@ -7548,6 +7548,17 @@
 					</id-00003>
 				</sections>
 			</id-00007>
+			<id-00008>
+				<activitiesicon type="string">favorite</activitiesicon>
+				<label type="string">Favorites</label>
+				<order type="string">00</order>
+				<sections>
+					<id-00001>
+						<activities />
+						<label type="string">Skill Activities</label>
+					</id-00001>
+				</sections>
+			</id-00008>
 		</activityset>
 		<attackbonus>
 			<base type="number">0</base>
@@ -8287,7 +8298,7 @@
 			<armormaxstatbonusactive type="number">0</armormaxstatbonusactive>
 			<limit type="number">10</limit>
 			<limittemporary type="number">0</limittemporary>
-			<load type="number">3.3</load>
+			<load type="number">4.3</load>
 			<nopenalty type="number">5</nopenalty>
 			<nopenaltytemporary type="number">0</nopenaltytemporary>
 			<speedpenalty type="number">0</speedpenalty>
@@ -9347,7 +9358,7 @@
 			<miscperlevel type="number">1</miscperlevel>
 			<nonlethal type="number">0</nonlethal>
 			<tempmod type="number">0</tempmod>
-			<temporary type="number">10</temporary>
+			<temporary type="number">0</temporary>
 			<total type="number">184</total>
 			<wounded type="number">0</wounded>
 			<wounds type="number">0</wounds>
@@ -11626,7 +11637,7 @@
 		</speed>
 		<spelldisplaymode type="string">action</spelldisplaymode>
 		<spelldisplaymode_gm type="string">action</spelldisplaymode_gm>
-		<spellmode type="string">standard</spellmode>
+		<spellmode type="string">combat</spellmode>
 		<spellset>
 			<id-00001>
 				<availablelevel0 type="number">2</availablelevel0>
@@ -16979,7 +16990,7 @@
 									</id-00006>
 								</actions>
 								<area type="string">50-foot burst</area>
-								<cast type="number">0</cast>
+								<cast type="number">1</cast>
 								<casting type="string"></casting>
 								<critfailure type="string">The enemy is frightened 3 and stunned 2.</critfailure>
 								<critsuccess type="string">The enemy is unaffected.</critsuccess>
@@ -17126,7 +17137,7 @@
 								<traits type="string">FIRE, ILLUSION, MANIPULATE, SUBTLE</traits>
 							</id-00013>
 						</spells>
-						<totalcast type="number">0</totalcast>
+						<totalcast type="number">1</totalcast>
 						<totalprepared type="number">2</totalprepared>
 					</level5>
 					<level6>
@@ -19205,7 +19216,7 @@
 										<type type="string">damage</type>
 									</id-00001>
 								</actions>
-								<cast type="number">0</cast>
+								<cast type="number">1</cast>
 								<casting type="string"> to </casting>
 								<effects type="formattedtext">
 									<p>You fire a shard of solidified magic toward a creature that you can see. It automatically hits and deals 1d4+1 force damage. For each additional action you use when Casting the Spell, increase the number of shards you shoot by one, to a maximum of three shards for 3 actions. You choose the target for each shard individually. If you shoot more than one shard at the same target, combine the damage before applying bonuses or penalties to damage, resistances, weaknesses, and so forth.</p>
@@ -19554,7 +19565,7 @@
 								<traits type="string">ATTACK, CONCENTRATE, FIRE, MANIPULATE</traits>
 							</id-00009>
 						</spells>
-						<totalcast type="number">0</totalcast>
+						<totalcast type="number">1</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level2>
 					<level3>
@@ -21390,7 +21401,7 @@
 										<type type="string">effect</type>
 									</id-00004>
 								</actions>
-								<cast type="number">0</cast>
+								<cast type="number">1</cast>
 								<casting type="string"></casting>
 								<critfailure type="string">The target is slowed 2 for 1 minute.</critfailure>
 								<critsuccess type="string">The target is unaffected.</critsuccess>
@@ -21805,7 +21816,7 @@
 								<traits type="string">CONCENTRATE, MANIPULATE</traits>
 							</id-00012>
 						</spells>
-						<totalcast type="number">0</totalcast>
+						<totalcast type="number">1</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level6>
 					<level7>
@@ -21838,7 +21849,7 @@
 										<type type="string">effect</type>
 									</id-00002>
 								</actions>
-								<cast type="number">0</cast>
+								<cast type="number">1</cast>
 								<casting type="string"></casting>
 								<duration type="string">until the start of your next turn</duration>
 								<effects type="formattedtext">
@@ -22477,7 +22488,7 @@
 								<traits type="string">CONCENTRATE, MANIPULATE</traits>
 							</id-00016>
 						</spells>
-						<totalcast type="number">0</totalcast>
+						<totalcast type="number">1</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level7>
 					<level8>
@@ -22651,6 +22662,7 @@
 								<casting type="string"></casting>
 								<critfailure type="string">The creature takes double damage, is immobilized by a layer of ice, and is slowed 1 as long as its immobilized. The ice is an object with 60 Hit Points, Hardness 5, immunity to cold damage, and vulnerability 10 to fire. It has object immunities (page 269) and is destroyed if the target Escapes.</critfailure>
 								<critsuccess type="string">The creature is unaffected.</critsuccess>
+								<dataversion type="number">0</dataversion>
 								<effects type="formattedtext">
 									<p>A jagged crack opens in the air, dealing 12d8 cold damage as it draws away warmth. Each creature along the rift must attempt a Fortitude save.</p>
 								</effects>
@@ -23314,7 +23326,7 @@
 										<effectdcmod type="number">0</effectdcmod>
 										<gmonly type="number">0</gmonly>
 										<includeinminlist type="number">1</includeinminlist>
-										<label type="string">Ancestral Memories; ATK: +1 status</label>
+										<label type="string">Ancestral Memories; ATK: +3 status</label>
 										<order type="number">1</order>
 										<targeting type="string">self</targeting>
 										<type type="string">effect</type>
@@ -23330,7 +23342,7 @@
 										<effectdcmod type="number">0</effectdcmod>
 										<gmonly type="number">0</gmonly>
 										<includeinminlist type="number">1</includeinminlist>
-										<label type="string">Ancestral Memories; SAVE: -1 status</label>
+										<label type="string">Ancestral Memories; SAVE: -3 status</label>
 										<order type="number">2</order>
 										<type type="string">effect</type>
 									</id-00002>
@@ -23786,7 +23798,7 @@
 										<type type="string">cast</type>
 									</id-00001>
 								</actions>
-								<cast type="number">0</cast>
+								<cast type="number">1</cast>
 								<casting type="string"></casting>
 								<critfailure type="string">As failure, except that you determine where the target moves during the Stride, though you can't move it into hazardous terrain or to a place it can't stand.</critfailure>
 								<dataversion type="number">1</dataversion>
@@ -23918,7 +23930,7 @@
 								<traits type="string">Auditory Concentrate Manipulate</traits>
 							</id-00006>
 						</spells>
-						<totalcast type="number">0</totalcast>
+						<totalcast type="number">1</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level1>
 					<level10>
