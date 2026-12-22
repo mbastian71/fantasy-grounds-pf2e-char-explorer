@@ -146,6 +146,20 @@ it's for people, not the tool. The last line is the one marker not listed above:
 **leading space** on a spellbook spell you also know as a Sorcerer, which the
 Spells tab shows as a **↔ Sorcerer** badge.
 
+## Tip: popups for spells on items (optional)
+
+Fantasy Grounds only exports rules text for spells in a character's own spell lists, so
+most spells on a staff or wand have no popup and link to Archives of Nethys instead. If
+you have Fantasy Grounds and its PF2 modules on the same machine, run:
+
+```
+python3 tools/build_spell_library.py
+```
+
+This writes `exports/spell_library.json`, which the explorer loads by itself when served
+over http. If you open the page as a `file://`, pick the file along with your character.
+The file is git-ignored because it copies your module content, so please don't publish it.
+
 ## Caveats — please read
 
 - **This is purely vibe-coded.** It was thrown together for personal use, without

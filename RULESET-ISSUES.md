@@ -4,10 +4,9 @@ Things found while building this explorer that look like bugs in **Fantasy Groun
 itself** rather than in a character sheet. Recorded here so they aren't rediscovered,
 and so the Data Health checks that work around them have something to point at.
 
-Read from source and from real exports. **None of it has been reproduced by running
-Fantasy Grounds** — there's no FG installation here — so every "crashes" or "never
-applies" below is inferred from the code, not observed in the app. Confidence is
-stated per item.
+Read from the ruleset source, real exports and the installed PF2 modules. **None of it
+has been reproduced in a running game**, so every "crashes" or "never applies" below is
+inferred from the code, not observed in the app. Confidence is stated per item.
 
 Ruleset examined: `PFRPG2/` — `<root version="3.0" release="21.0">`, announcement
 string *"Pathfinder RPG Second Edition ruleset (2026-06-22) (PF2 Release 21)"*.
@@ -57,7 +56,7 @@ invested apex items against the hand-entered `miscmod` / `bonusmodifier`.
 
 ---
 
-## 2. Stock library effects use `SKILL:` for Perception, where only `PERC:` resolves
+## 2. Honeyed Words uses `SKILL:` for Perception, where only `PERC:` resolves
 
 **Confidence: high.** This is the one with real evidence on both sides.
 
@@ -75,21 +74,24 @@ not by what the effect's target text says. So a clause reading
 the sheet and does nothing. `scripts/manager_action_init.lua:151` makes the same
 split for initiative rolled with Perception.
 
-Three effects in one export carry exactly that form, and all three sit on entries
-marked `locked=1` with a Paizo `source`, i.e. supplied by the library modules rather
-than typed by the player:
+Checked against the modules themselves, this is a stock bug for one spell:
 
-| Entry | Source | Stored label |
+| Entry | Where the effect comes from | Stored label |
 |---|---|---|
-| Bon Mot | Player Core 2 | `Bon Mot; SKILL: -2 perception, status; SAVE: -2 will, status` |
-| Bon Mot | Player Core 2 | `Bon Mot; SKILL: -3 perception, status; SAVE: -3 will, status` |
-| Honeyed Words | Player Core | `to Discern Lie; SKILL: +4 circumstance, perception` |
+| Honeyed Words | **Stock:** `PF2-ORC-Player Core.mod` | `to Discern Lie; SKILL: +4 circumstance, perception` |
+| Bon Mot | **Not stock:** on Tevok's sheet only | `Bon Mot; SKILL: -2 perception, status; SAVE: -2 will, status` |
+| Bon Mot | **Not stock:** on Tevok's sheet only | `Bon Mot; SKILL: -3 perception, status; SAVE: -3 will, status` |
+
+Bon Mot in the current `PF2-ORC-Player Core 2.mod` has no effect actions at all, so its
+automation was added on the sheet or came from an older module version. It is inert for
+the same reason, but it's not a bug in the current module.
 
 The `SAVE: -2 will` half of Bon Mot works. The Perception half does not — so the
 feat silently delivers half its effect.
 
-What makes this look like a library bug rather than a convention is that **other
-stock entries get it right**. Every sheet checked carries
+What makes Honeyed Words look like a library bug rather than a convention is that **other
+stock entries get it right**: Player Core has one `SKILL:` Perception label against 12 uses
+of `PERC:`. Every sheet checked carries
 `PERC: +4 circumstance, lie` and `PERC: +4 circumstance, create a diversion` from the
 library, and two sheets carry `PERC: -1 status` / `PERC: -2 status`. So the correct
 form is in use elsewhere in the same data set.
