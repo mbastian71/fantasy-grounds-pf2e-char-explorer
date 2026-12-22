@@ -64,7 +64,7 @@
 				<acmisc type="number">0</acmisc>
 				<acshieldactive type="number">0</acshieldactive>
 				<armor type="number">0</armor>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<shield type="number">0</shield>
 				<shieldraised type="number">0</shieldraised>
@@ -74,7 +74,7 @@
 			<totals>
 				<cmd type="number">0</cmd>
 				<flatfooted type="number">0</flatfooted>
-				<general type="number">36</general>
+				<general type="number">37</general>
 				<touch type="number">0</touch>
 			</totals>
 		</ac>
@@ -7466,6 +7466,36 @@
 								<traits type="string">HUMAN</traits>
 								<trigger type="string">You lose the dying condition.</trigger>
 							</id-00006>
+							<id-00007>
+								<actions />
+								<activity type="string">action</activity>
+								<category type="string">Feat Activities</category>
+								<count type="number">0</count>
+								<effectsbenefits type="formattedtext">
+									<p>You examine a magic item you normally couldn't use in an effort to fool it and activate it temporarily. For example, this might allow a fighter to cast a spell from a wand or allow a wizard to cast a spell that's not on the arcane list using a scroll. You must know what activating the item does, or you can't attempt to trick it.</p>
+									<p>Attempt a check using the skill matching the item's magic tradition, or matching a tradition that has the spell on its list, if you're trying to cast a spell from the item. The relevant skills are Arcana for arcane, Nature for primal, Occultism for occult, Religion for divine, or any of the four for an item that has the magical trait and not a tradition trait. The GM determines the DC based on the item's level (possibly adjusted depending on the item or situation).</p>
+									<p>If you activate a magic item that requires a spell attack modifier or spell DC and you don't have the ability to cast spells of the relevant tradition, use your level as your proficiency bonus and the highest of your Intelligence, Wisdom, or Charisma modifiers. If you're a master in the appropriate skill for the item's tradition, you instead use the trained proficiency bonus; if you're legendary, you instead use the expert proficiency bonus.</p>
+									<p>
+										<b>Success </b>For the rest of the current turn, you can spend actions to activate the item as if you could normally use it.</p>
+									<p>
+										<b>Failure </b>You can't use the item or try to trick it again this turn, but you can try again on subsequent turns.</p>
+									<p>
+										<b>Critical Failure </b>You can't use the item, and you can't try to trick it again until your next daily preparations.</p>
+								</effectsbenefits>
+								<favorite type="number">0</favorite>
+								<guirefresh type="number">1</guirefresh>
+								<locked type="number">1</locked>
+								<name type="string">Trick Magic Item</name>
+								<prerequisites type="string">trained in Arcana, Nature, Occultism, or Religion</prerequisites>
+								<recordtype type="string">feat</recordtype>
+								<shortcut_base type="windowreference">
+									<class>referencefeat</class>
+									<recordname>........featlist.id-00016</recordname>
+								</shortcut_base>
+								<showapplyallactions type="number">0</showapplyallactions>
+								<source type="string">Player Core</source>
+								<traits type="string">GENERAL, MANIPULATE, SKILL</traits>
+							</id-00007>
 						</activities>
 						<label type="string">Feats</label>
 					</id-00001>
@@ -7521,11 +7551,13 @@
 								<autocreate type="number">0</autocreate>
 								<category type="string">Item Activities</category>
 								<category_section type="string">Item Activities</category_section>
+								<count type="number">0</count>
 								<createactivity type="number">0</createactivity>
 								<dataversion type="number">0</dataversion>
 								<effectsbenefits type="formattedtext">
 									<p>You draw a breath of air from the bottle. This allows you to breathe even in an airless or toxic environment. Air doesn't escape the mouth of the bottle, so leaving the open bottle in an airless environment doesn't change the environment.</p>
 								</effectsbenefits>
+								<favorite type="number">0</favorite>
 								<guirefresh type="number">1</guirefresh>
 								<locked type="number">1</locked>
 								<name type="string">Bottled Air - Breathe In</name>
@@ -7544,21 +7576,358 @@
 						<label type="string">Item Activities</label>
 					</id-00002>
 					<id-00003>
+						<activities />
 						<label type="string">Held Items</label>
 					</id-00003>
+					<id-00004>
+						<activities>
+							<id-00001>
+								<actions>
+									<id-00001>
+										<applyusage type="number">0</applyusage>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">10</durmod>
+										<durmult type="number">1</durmult>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<label type="string">ATK: 1 status; SAVE: 1 status, fortitude; +1 Will vs. mental effects</label>
+										<order type="number">1</order>
+										<spellrank type="number">7</spellrank>
+										<type type="string">effect</type>
+									</id-00001>
+								</actions>
+								<activation type="string">Cast a Spell ( verbal)</activation>
+								<activity type="string">activation</activity>
+								<activityusage type="string">itemcount</activityusage>
+								<category type="string">Item Activities</category>
+								<category_section type="string">Consumables</category_section>
+								<count type="number">1</count>
+								<effectsbenefits type="formattedtext">
+									<p>
+										<b>Effect </b>You cast Girzanje's March as a 7th-rank spell.</p>
+									<p>This roll of paper or parchment contains a single spell.</p>
+									<p />
+									<h>Girzanje's March (7th Rank)</h>
+									<linklist>
+										<link class="spelldesc" recordname="reference.spells.girzanjes_march@Strength of Thousands AP 3 Players Resource">Girzanje's March</link>
+									</linklist>
+									<p>
+										<b>Traits </b>UNCOMMON, AUDITORY, LINGUISTIC, MENTAL</p>
+									<p>
+										<b>Traditions </b>divine, occult</p>
+									<p>
+										<b>Area </b>30-foot burst</p>
+									<p>
+										<b>Duration </b>sustained up to 1 minute</p>
+									<p>You sing a prayer for war, inspiring valor in allies who hear your song. Allied creatures who can hear and understand you gain a +1 status bonus to attack rolls, Fortitude saves, and Will saves against mental effects.</p>
+									<p>
+										<i>This spell is cast at 7th rank (base rank: 4th).</i>
+									</p>
+									<p>
+										<b>Heightened</b>
+									</p>
+									<p>
+										<b>(7th) </b>The status bonus increases to +2.</p>
+									<p>
+										<b>(10th) </b>The status bonus increases to +3.</p>
+								</effectsbenefits>
+								<favorite type="number">0</favorite>
+								<guirefresh type="number">1</guirefresh>
+								<locked type="number">1</locked>
+								<methodofuse type="string">held in 1 hand</methodofuse>
+								<name type="string">Scroll of Girzanje's March (7th Rank)</name>
+								<recordtype type="string">item</recordtype>
+								<shortcut_base type="windowreference">
+									<class>item</class>
+									<recordname>........inventorylist.id-00059</recordname>
+								</shortcut_base>
+								<showapplyallactions type="number">1</showapplyallactions>
+								<source type="string">GM Core</source>
+								<traits type="string">Uncommon, Auditory, Linguistic, Mental</traits>
+							</id-00001>
+							<id-00002>
+								<actions>
+									<id-00001>
+										<applyusage type="number">0</applyusage>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">1</durmod>
+										<durmult type="number">1</durmult>
+										<durunit type="string">hour</durunit>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">1</includeinminlist>
+										<label type="string">Illusory Disguise; SKILL: +4 deception</label>
+										<order type="number">1</order>
+										<spellrank type="number">1</spellrank>
+										<type type="string">effect</type>
+									</id-00001>
+								</actions>
+								<activation type="string"> Cast a Spell</activation>
+								<activity type="string">activation</activity>
+								<activityusage type="string">itemcount</activityusage>
+								<category type="string">Item Activities</category>
+								<category_section type="string">Consumables</category_section>
+								<count type="number">1</count>
+								<effectsbenefits type="formattedtext">
+									<p>
+										<b>Effect </b>You cast Illusory Disguise as a 1st-rank spell.</p>
+									<p>This roll of paper or parchment contains a single spell.</p>
+									<p />
+									<h>Illusory Disguise (1st Rank)</h>
+									<linklist>
+										<link class="spelldesc" recordname="reference.spells.illusorydisguise@Pathfinder 2 - Player Core">Illusory Disguise</link>
+									</linklist>
+									<p>
+										<b>Traits </b>CONCENTRATE, ILLUSION, MANIPULATE, VISUAL</p>
+									<p>
+										<b>Traditions </b>arcane, occult</p>
+									<p>
+										<b>Range </b>30 feet</p>
+									<p>
+										<b>Targets </b>1 willing creature</p>
+									<p>
+										<b>Duration </b>1 hour</p>
+									<p>You create an illusion that causes the target to appear as another creature of the same body shape, and with roughly similar height (within 6 inches) and weight (within 50 pounds). The disguise is typically good enough to hide their identity, but not to impersonate a specific individual. The spell changes their appearance and voice, but not mannerisms. You can change the appearance of its clothing and worn items, such as making its armor look like a dress. Held items are unaffected, and any worn item removed from the creature returns to its true appearance.</p>
+									<p>Casting illusory disguise counts as setting up a disguise for the Impersonate use of Deception; it ignores any circumstance penalties the target might take for disguising itself as a dissimilar creature, gives a +4 status bonus to Deception checks to prevent others from seeing through the disguise, and lets the target add its level to such Deception checks even if untrained. You can Dismiss this spell.</p>
+									<p>
+										<b>Heightened</b>
+									</p>
+									<p>
+										<b>(3rd) </b>The target can appear as any creature of the same size, even a specific individual. You must have seen an individual to replicate its appearance, and must have heard its voice to replicate its voice.</p>
+									<p>
+										<b>(4th) </b>You can target up to 10 willing creatures. If you target multiple creatures, you can choose a different disguise for each target, but none can impersonate a specific individual. You can Dismiss each disguise individually or all collectively.</p>
+									<p>
+										<b>(7th) </b>As 4th, but you can choose disguises that impersonate specific individuals. You must have seen an individual to replicate its appearance, and must have heard its voice to replicate its voice.</p>
+								</effectsbenefits>
+								<favorite type="number">0</favorite>
+								<guirefresh type="number">1</guirefresh>
+								<locked type="number">1</locked>
+								<methodofuse type="string">held in 1 hand</methodofuse>
+								<name type="string">Scroll of Illusory Disguise</name>
+								<recordtype type="string">item</recordtype>
+								<shortcut_base type="windowreference">
+									<class>item</class>
+									<recordname>........inventorylist.id-00060</recordname>
+								</shortcut_base>
+								<showapplyallactions type="number">1</showapplyallactions>
+								<source type="string">GM Core</source>
+								<traits type="string">Concentrate, Illusion, Manipulate, Visual</traits>
+							</id-00002>
+							<id-00003>
+								<actions>
+									<id-00001>
+										<applyusage type="number">0</applyusage>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">1</durmod>
+										<durmult type="number">1</durmult>
+										<durunit type="string">minute</durunit>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">0</includeinminlist>
+										<label type="string">Spectral Hand; Can deliver spells or attacks (120' range)</label>
+										<order type="number">1</order>
+										<spellrank type="number">2</spellrank>
+										<targeting type="string">self</targeting>
+										<type type="string">effect</type>
+									</id-00001>
+									<id-00002>
+										<applyusage type="number">0</applyusage>
+										<damagelist>
+											<id-00001>
+												<bonus type="number">0</bonus>
+												<dice type="dice">d6</dice>
+												<dicestatmax type="number">0</dicestatmax>
+												<statmax type="number">0</statmax>
+												<statmult type="number">1</statmult>
+											</id-00001>
+										</damagelist>
+										<dmgnotspell type="number">0</dmgnotspell>
+										<includeinminlist type="number">0</includeinminlist>
+										<order type="number">2</order>
+										<spellrank type="number">2</spellrank>
+										<type type="string">damage</type>
+									</id-00002>
+								</actions>
+								<activation type="string">Cast a Spell ( somatic, verbal)</activation>
+								<activity type="string">activation</activity>
+								<activityusage type="string">itemcount</activityusage>
+								<category type="string">Item Activities</category>
+								<category_section type="string">Consumables</category_section>
+								<count type="number">1</count>
+								<effectsbenefits type="formattedtext">
+									<p>
+										<b>Effect </b>You cast Spectral Hand as a 2nd-rank spell.</p>
+									<p>This roll of paper or parchment contains a single spell.</p>
+									<p />
+									<h>Spectral Hand (2nd Rank)</h>
+									<linklist>
+										<link class="spelldesc" recordname="reference.spells.spectralhand@Pathfinder Second Edition Core Rules">Spectral Hand</link>
+									</linklist>
+									<p>
+										<b>Traits </b>NECROMANCY</p>
+									<p>
+										<b>Traditions </b>arcane, occult</p>
+									<p>
+										<b>Range </b>120 feet</p>
+									<p>
+										<b>Duration </b>1 minute</p>
+									<p>You create a semicorporeal hand out of your essence that delivers touch spells for you. Whenever you Cast a Spell with a range of touch, you can have the hand crawl to a target within range along the ground, touch it, and then crawl back to you. When making a melee spell attack with the hand, you use your normal bonuses. The hand can move as far as it needs to within range. The hand has your AC and saves, but any damage to the hand destroys it and causes you to take 1d6 damage.</p>
+								</effectsbenefits>
+								<favorite type="number">0</favorite>
+								<guirefresh type="number">1</guirefresh>
+								<locked type="number">1</locked>
+								<methodofuse type="string">held in 1 hand</methodofuse>
+								<name type="string">Scroll of Spectral Hand</name>
+								<recordtype type="string">item</recordtype>
+								<shortcut_base type="windowreference">
+									<class>item</class>
+									<recordname>........inventorylist.id-00061</recordname>
+								</shortcut_base>
+								<showapplyallactions type="number">1</showapplyallactions>
+								<source type="string">GM Core</source>
+								<traits type="string">Necromancy</traits>
+							</id-00003>
+						</activities>
+						<label type="string">Consumables</label>
+					</id-00004>
+					<id-00005>
+						<activities>
+							<id-00001>
+								<actions>
+									<id-00001>
+										<applyusage type="number">0</applyusage>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">1</durmod>
+										<durmult type="number">1</durmult>
+										<durunit type="string">hour</durunit>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">1</includeinminlist>
+										<label type="string">Tailwind; SPEED: +10 status</label>
+										<order type="number">1</order>
+										<spellrank type="number">2</spellrank>
+										<targeting type="string">self</targeting>
+										<type type="string">effect</type>
+									</id-00001>
+								</actions>
+								<activation type="string"> Cast a Spell</activation>
+								<activity type="string">activation</activity>
+								<category type="string">Item Activities</category>
+								<category_section type="string">Magic Wands</category_section>
+								<count type="number">0</count>
+								<effectsbenefits type="formattedtext">
+									<p>
+										<b>Effect </b>You cast Tailwind as a 2nd-rank spell.</p>
+									<p>This baton is about a foot long and contains a single spell. The appearance typically relates to the spell within.</p>
+									<p />
+									<h>Tailwind (2nd Rank)</h>
+									<linklist>
+										<link class="spelldesc" recordname="reference.spells.tailwind@Pathfinder 2 - Player Core">Tailwind</link>
+									</linklist>
+									<p>
+										<b>Traits </b>AIR, CONCENTRATE, MANIPULATE</p>
+									<p>
+										<b>Traditions </b>arcane, primal</p>
+									<p>
+										<b>Duration </b>1 hour</p>
+									<p>The wind at your back pushes you to find new horizons. You gain a +10-foot status bonus to your Speed.</p>
+									<p>
+										<i>This spell is cast at 2nd rank (base rank: 1st).</i>
+									</p>
+									<p>
+										<b>Heightened</b>
+									</p>
+									<p>
+										<b>(2nd) </b>The duration increases to 8 hours.</p>
+								</effectsbenefits>
+								<favorite type="number">0</favorite>
+								<frequency type="string">once per day, plus overcharge</frequency>
+								<guirefresh type="number">1</guirefresh>
+								<locked type="number">1</locked>
+								<methodofuse type="string">held in 1 hand</methodofuse>
+								<name type="string">Wand of Tailwind (2nd Rank)</name>
+								<recordtype type="string">item</recordtype>
+								<shortcut_base type="windowreference">
+									<class>item</class>
+									<recordname>........inventorylist.id-00062</recordname>
+								</shortcut_base>
+								<showapplyallactions type="number">1</showapplyallactions>
+								<source type="string">GM Core</source>
+								<traits type="string">USED; Air, Concentrate, Manipulate</traits>
+							</id-00001>
+							<id-00002>
+								<actions>
+									<id-00001>
+										<applyusage type="number">0</applyusage>
+										<dmgnotspell type="number">0</dmgnotspell>
+										<heallist>
+											<id-00001>
+												<bonus type="number">4</bonus>
+												<dicestatmax type="number">0</dicestatmax>
+												<stat type="string">sl</stat>
+												<statmax type="number">0</statmax>
+												<statmult type="number">3</statmult>
+											</id-00001>
+										</heallist>
+										<healtype type="string">temp</healtype>
+										<includeinminlist type="number">1</includeinminlist>
+										<order type="number">1</order>
+										<spellrank type="number">2</spellrank>
+										<targeting type="string">self</targeting>
+										<type type="string">heal</type>
+									</id-00001>
+								</actions>
+								<activation type="string"> Cast a Spell</activation>
+								<activity type="string">activation</activity>
+								<category type="string">Item Activities</category>
+								<category_section type="string">Magic Wands</category_section>
+								<count type="number">0</count>
+								<effectsbenefits type="formattedtext">
+									<p>
+										<b>Effect </b>You cast False Vitality as a 2nd-rank spell.</p>
+									<p>This baton is about a foot long and contains a single spell. The appearance typically relates to the spell within.</p>
+									<p />
+									<h>False Vitality (2nd Rank)</h>
+									<linklist>
+										<link class="spelldesc" recordname="reference.spells.falsevitality@Pathfinder 2 - Player Core">False Vitality</link>
+									</linklist>
+									<p>
+										<b>Traits </b>CONCENTRATE, MANIPULATE</p>
+									<p>
+										<b>Traditions </b>arcane, occult</p>
+									<p>
+										<b>Duration </b>8 hours</p>
+									<p>You augment your flesh with the energies typically used to manipulate the undead. You gain 10 temporary Hit Points.</p>
+									<p>
+										<b>Heightened</b>
+									</p>
+									<p>
+										<b>(+1) </b>The temporary Hit Points increase by 3.</p>
+								</effectsbenefits>
+								<favorite type="number">0</favorite>
+								<frequency type="string">once per day, plus overcharge</frequency>
+								<guirefresh type="number">1</guirefresh>
+								<locked type="number">1</locked>
+								<methodofuse type="string">held in 1 hand</methodofuse>
+								<name type="string">Wand of False Vitality</name>
+								<recordtype type="string">item</recordtype>
+								<shortcut_base type="windowreference">
+									<class>item</class>
+									<recordname>........inventorylist.id-00063</recordname>
+								</shortcut_base>
+								<showapplyallactions type="number">1</showapplyallactions>
+								<source type="string">GM Core</source>
+								<traits type="string">USED; Concentrate, Manipulate</traits>
+							</id-00002>
+						</activities>
+						<label type="string">Magic Wands</label>
+					</id-00005>
 				</sections>
 			</id-00007>
-			<id-00008>
-				<activitiesicon type="string">favorite</activitiesicon>
-				<label type="string">Favorites</label>
-				<order type="string">00</order>
-				<sections>
-					<id-00001>
-						<activities />
-						<label type="string">Skill Activities</label>
-					</id-00001>
-				</sections>
-			</id-00008>
 		</activityset>
 		<attackbonus>
 			<base type="number">0</base>
@@ -7628,6 +7997,22 @@
 				<level_5_four_boosts_choices type="string">strength|dexterity|constitution|intelligence|wisdom|charisma</level_5_four_boosts_choices>
 			</choices>
 			<log type="formattedtext">
+				<h>+++ Apply a skill increase to 'Tevok'.</h>
+				<linklist>
+					<link class="referenceclassability" recordname="reference.classes.id-00007.classfeatures.sorcerer_skillincrease8@PZOSMWPZO12004FG">Skill Increase 8</link>
+				</linklist>
+				<p>+ Feature 'Majestic Will' added to 'Tevok' - automation, if appropriate, has been applied.</p>
+				<p>+ 'Majestic Will' automation entry applied. Automation data = <b>[EFFECT char SAVEDAMAGEPER: 50 will, failure]</b></p>
+				<p>+ 'Majestic Will' automation entry applied. Automation data = <b>[EFFECT char SAVERESULT: +1 will, critical-failure]</b></p>
+				<p>+ 'Majestic Will' automation entry applied. Automation data = <b>[will legendary]</b></p>
+				<p>+ Set 'will' proficiency to 'legendary' for 'Tevok'</p>
+				<h>+++ Add 'ancestry feat 5'</h>
+				<p>+ Class hit points ((Class + CON bonus) x level) for 'Tevok' = '170'.</p>
+				<p>
+					<b>+ One level of class 'Sorcerer' added to 'Tevok'.</b>
+				</p>
+				<p>___________________________________________________________</p>
+				<p>___________________________________________________________</p>
 				<p>+ Feat 'Adopted Ancestry' added to 'Tevok'. No automation applied. <b>+++ Check entry and manually apply if needed.</b></p>
 				<linklist>
 					<link class="referencefeat" recordname="reference.feats.adoptedancestrygeneral@Pathfinder 2 - Player Core">Adopted Ancestry</link>
@@ -8202,7 +8587,7 @@
 		<charismahpartial type="number">1</charismahpartial>
 		<classes>
 			<id-00001>
-				<level type="number">16</level>
+				<level type="number">17</level>
 				<name type="string">Sorcerer</name>
 				<shortcut type="windowreference">
 					<class>referenceclass</class>
@@ -8291,6 +8676,30 @@
 				<label type="string">SKILL: +3 item, recall knowledge</label>
 				<name type="string">Crown of Intellect</name>
 			</id-00005>
+			<id-00006>
+				<calculated_effect type="string">SAVERESULT: 1 will,critical-failure</calculated_effect>
+				<cteffectlinknode type="string">combattracker.list.id-00001.effects.id-00007</cteffectlinknode>
+				<effect_type type="string">char</effect_type>
+				<effectsourcelink type="windowreference">
+					<class>referenceclassability</class>
+					<recordname>....specialabilitylist.id-00016</recordname>
+				</effectsourcelink>
+				<isactive type="number">1</isactive>
+				<label type="string">SAVERESULT: +1 will, critical-failure</label>
+				<name type="string">Majestic Will</name>
+			</id-00006>
+			<id-00007>
+				<calculated_effect type="string">SAVEDAMAGEPER: 50 will,failure</calculated_effect>
+				<cteffectlinknode type="string">combattracker.list.id-00001.effects.id-00008</cteffectlinknode>
+				<effect_type type="string">char</effect_type>
+				<effectsourcelink type="windowreference">
+					<class>referenceclassability</class>
+					<recordname>....specialabilitylist.id-00016</recordname>
+				</effectsourcelink>
+				<isactive type="number">1</isactive>
+				<label type="string">SAVEDAMAGEPER: 50 will, failure</label>
+				<name type="string">Majestic Will</name>
+			</id-00007>
 		</effects>
 		<encumbrance>
 			<armorcheckpenalty type="number">0</armorcheckpenalty>
@@ -8298,7 +8707,7 @@
 			<armormaxstatbonusactive type="number">0</armormaxstatbonusactive>
 			<limit type="number">10</limit>
 			<limittemporary type="number">0</limittemporary>
-			<load type="number">4.3</load>
+			<load type="number">6</load>
 			<nopenalty type="number">5</nopenalty>
 			<nopenaltytemporary type="number">0</nopenaltytemporary>
 			<speedpenalty type="number">0</speedpenalty>
@@ -8635,6 +9044,31 @@
 				<source type="string">Player Core</source>
 				<traits type="string">HUMAN</traits>
 			</id-00015>
+			<id-00016>
+				<action type="string">action</action>
+				<autocreate type="number">0</autocreate>
+				<createactivity type="number">0</createactivity>
+				<effectsbenefits type="formattedtext">
+					<p>You examine a magic item you normally couldn't use in an effort to fool it and activate it temporarily. For example, this might allow a fighter to cast a spell from a wand or allow a wizard to cast a spell that's not on the arcane list using a scroll. You must know what activating the item does, or you can't attempt to trick it.</p>
+					<p>Attempt a check using the skill matching the item's magic tradition, or matching a tradition that has the spell on its list, if you're trying to cast a spell from the item. The relevant skills are Arcana for arcane, Nature for primal, Occultism for occult, Religion for divine, or any of the four for an item that has the magical trait and not a tradition trait. The GM determines the DC based on the item's level (possibly adjusted depending on the item or situation).</p>
+					<p>If you activate a magic item that requires a spell attack modifier or spell DC and you don't have the ability to cast spells of the relevant tradition, use your level as your proficiency bonus and the highest of your Intelligence, Wisdom, or Charisma modifiers. If you're a master in the appropriate skill for the item's tradition, you instead use the trained proficiency bonus; if you're legendary, you instead use the expert proficiency bonus.</p>
+					<p>
+						<b>Success </b>For the rest of the current turn, you can spend actions to activate the item as if you could normally use it.</p>
+					<p>
+						<b>Failure </b>You can't use the item or try to trick it again this turn, but you can try again on subsequent turns.</p>
+					<p>
+						<b>Critical Failure </b>You can't use the item, and you can't try to trick it again until your next daily preparations.</p>
+				</effectsbenefits>
+				<filtercategory type="string">playercore-feats</filtercategory>
+				<level type="number">1</level>
+				<level_applied type="number">16</level_applied>
+				<locked type="number">1</locked>
+				<name type="string">Trick Magic Item</name>
+				<prerequisites type="string">trained in Arcana, Nature, Occultism, or Religion</prerequisites>
+				<showapplyallactions type="number">0</showapplyallactions>
+				<source type="string">Player Core</source>
+				<traits type="string">GENERAL, MANIPULATE, SKILL</traits>
+			</id-00016>
 			<id-00017>
 				<actions />
 				<activities />
@@ -8807,8 +9241,11 @@
 				<traits type="string">GENERAL, SKILL</traits>
 			</id-00025>
 			<id-00026>
+				<actions />
+				<activities />
 				<autocreate type="number">0</autocreate>
 				<createactivity type="number">0</createactivity>
+				<dataversion type="number">0</dataversion>
 				<effectsbenefits type="formattedtext">
 					<p>Your avoidance or observation is beyond the ken of most in your profession. Choose Fortitude saves, Reflex saves, Will saves, or Perception. You become an expert in your choice. At 17th level, you become a master in your choice.</p>
 				</effectsbenefits>
@@ -8816,7 +9253,7 @@
 				<level type="number">1</level>
 				<level_applied type="number">8</level_applied>
 				<locked type="number">1</locked>
-				<name type="string">Canny Acumen</name>
+				<name type="string">Canny Acumen (Perception)</name>
 				<showapplyallactions type="number">0</showapplyallactions>
 				<source type="string">Player Core</source>
 				<traits type="string">GENERAL</traits>
@@ -9230,83 +9667,6 @@
 				<source type="string">Player Core</source>
 				<traits type="string">WIZARD</traits>
 			</id-00048>
-			<id-00049>
-				<autocreate type="number">0</autocreate>
-				<createactivity type="number">0</createactivity>
-				<effectsbenefits type="formattedtext">
-					<p>Your training focused on Crafting one particular kind of item. Select one of the specialties listed below; you gain a +1 circumstance bonus to Crafting checks to Craft items of that type. If you are a master in Crafting, this bonus increases to +2. If it's unclear whether the specialty applies, the GM decides. Some specialties might apply only partially. For example, if you were making a morningstar and had specialty in woodworking, the GM might give you half your bonus because the item requires both blacksmithing and woodworking.</p>
-					<table>
-						<tr>
-							<td>
-								<b>SPECIALTY</b>
-							</td>
-							<td colspan="3">
-								<b>APPLICABLE ITEMS</b>
-							</td>
-						</tr>
-						<tr>
-							<td>Alchemy*</td>
-							<td colspan="3">Alchemical items such as elixirs</td>
-						</tr>
-						<tr>
-							<td>Artistry</td>
-							<td colspan="3">Fine art, including jewelry</td>
-						</tr>
-						<tr>
-							<td>Blacksmithing</td>
-							<td colspan="3">Durable metal goods, including metal armor</td>
-						</tr>
-						<tr>
-							<td>Bookmaking</td>
-							<td colspan="3">Books and paper</td>
-						</tr>
-						<tr>
-							<td>Glassmaking</td>
-							<td colspan="3">Glass, including glassware and windows</td>
-						</tr>
-						<tr>
-							<td>Leatherworking</td>
-							<td colspan="3">Leather goods, including leather armor</td>
-						</tr>
-						<tr>
-							<td>Pottery</td>
-							<td colspan="3">Ceramic goods</td>
-						</tr>
-						<tr>
-							<td>Shipbuilding</td>
-							<td colspan="3">Ships and boats</td>
-						</tr>
-						<tr>
-							<td>Stonemasonry</td>
-							<td colspan="3">Stone goods and structures</td>
-						</tr>
-						<tr>
-							<td>Tailoring</td>
-							<td colspan="3">Clothing</td>
-						</tr>
-						<tr>
-							<td>Weaving</td>
-							<td colspan="3">Textiles, baskets, and rugs</td>
-						</tr>
-						<tr>
-							<td>Woodworking</td>
-							<td colspan="3">Wooden goods and structures</td>
-						</tr>
-						<tr>
-							<td colspan="4">* Requires Alchemical Crafting to Craft.</td>
-						</tr>
-					</table>
-				</effectsbenefits>
-				<filtercategory type="string">playercore-feats</filtercategory>
-				<level type="number">1</level>
-				<level_applied type="number">16</level_applied>
-				<locked type="number">1</locked>
-				<name type="string">Specialty Crafting</name>
-				<prerequisites type="string">trained in Crafting</prerequisites>
-				<showapplyallactions type="number">0</showapplyallactions>
-				<source type="string">Player Core</source>
-				<traits type="string">GENERAL, SKILL</traits>
-			</id-00049>
 			<id-00050>
 				<level_applied type="number">16</level_applied>
 				<name type="string">Make your own Luck</name>
@@ -9345,13 +9705,14 @@
 				<traits type="string">BARD, FORTUNE</traits>
 			</id-00052>
 		</featlist>
-		<hero type="number">1</hero>
+		<feats_sortby type="string">name</feats_sortby>
+		<hero type="number">0</hero>
 		<hp>
 			<ancestry type="number">8</ancestry>
 			<ancestrytemp type="number">0</ancestrytemp>
 			<classperlevel type="number">6</classperlevel>
-			<classtotal type="number">176</classtotal>
-			<current type="number">184</current>
+			<classtotal type="number">187</classtotal>
+			<current type="number">195</current>
 			<dieatdying type="number">4</dieatdying>
 			<dying type="number">0</dying>
 			<miscmod type="number">0</miscmod>
@@ -9359,7 +9720,7 @@
 			<nonlethal type="number">0</nonlethal>
 			<tempmod type="number">0</tempmod>
 			<temporary type="number">0</temporary>
-			<total type="number">184</total>
+			<total type="number">195</total>
 			<wounded type="number">0</wounded>
 			<wounds type="number">0</wounds>
 		</hp>
@@ -9367,9 +9728,9 @@
 		<hpclassperlevel type="number">6</hpclassperlevel>
 		<initiative>
 			<misc type="number">0</misc>
-			<perception type="number">21</perception>
+			<perception type="number">24</perception>
 			<perceptiontemp type="number">0</perceptiontemp>
-			<perceptiontotal type="number">21</perceptiontotal>
+			<perceptiontotal type="number">24</perceptiontotal>
 			<stealth type="number">22</stealth>
 			<stealthtempmod type="number">0</stealthtempmod>
 			<stealthttoal type="number">22</stealthttoal>
@@ -9732,37 +10093,137 @@
 				<weight type="number">0.1</weight>
 			</id-00015>
 			<id-00016>
-				<ac type="number">0</ac>
-				<acspecial type="number">0</acspecial>
-				<activation type="string"> envision</activation>
-				<armorstrength type="number">0</armorstrength>
-				<bonus type="number">0</bonus>
-				<bulk type="string">-</bulk>
+				<actions>
+					<id-00001>
+						<applyusage type="number">0</applyusage>
+						<dmgnotspell type="number">0</dmgnotspell>
+						<heallist>
+							<id-00001>
+								<bonus type="number">0</bonus>
+								<dice type="dice">d8</dice>
+								<dicestat type="string">sl</dicestat>
+								<dicestatmax type="number">0</dicestatmax>
+								<statmax type="number">0</statmax>
+								<statmult type="number">1</statmult>
+							</id-00001>
+						</heallist>
+						<includeinminlist type="number">1</includeinminlist>
+						<order type="number">1</order>
+						<spellrank type="number">2</spellrank>
+						<type type="string">heal</type>
+					</id-00001>
+					<id-00002>
+						<applyusage type="number">0</applyusage>
+						<dmgnotspell type="number">0</dmgnotspell>
+						<heallist>
+							<id-00001>
+								<bonus type="number">0</bonus>
+								<dice type="dice">d8</dice>
+								<dicestat type="string">sl</dicestat>
+								<dicestatmax type="number">0</dicestatmax>
+								<statmax type="number">0</statmax>
+								<statmult type="number">1</statmult>
+							</id-00001>
+							<id-00002>
+								<bonus type="number">0</bonus>
+								<dicestatmax type="number">0</dicestatmax>
+								<stat type="string">sl</stat>
+								<statmax type="number">0</statmax>
+								<statmult type="number">8</statmult>
+							</id-00002>
+						</heallist>
+						<includeinminlist type="number">1</includeinminlist>
+						<order type="number">2</order>
+						<spellrank type="number">2</spellrank>
+						<type type="string">heal</type>
+					</id-00002>
+					<id-00003>
+						<applyusage type="number">0</applyusage>
+						<atkmod type="number">0</atkmod>
+						<includeinminlist type="number">1</includeinminlist>
+						<onmissdamage type="string">half</onmissdamage>
+						<order type="number">3</order>
+						<savedcmod type="number">0</savedcmod>
+						<savetype type="string">fortitude</savetype>
+						<spellrank type="number">2</spellrank>
+						<type type="string">cast</type>
+					</id-00003>
+					<id-00004>
+						<applyusage type="number">0</applyusage>
+						<damagelist>
+							<id-00001>
+								<bonus type="number">0</bonus>
+								<dice type="dice">d8</dice>
+								<dicestat type="string">sl</dicestat>
+								<dicestatmax type="number">0</dicestatmax>
+								<statmax type="number">0</statmax>
+								<statmult type="number">1</statmult>
+								<type type="string">vitality</type>
+							</id-00001>
+						</damagelist>
+						<dmgnotspell type="number">0</dmgnotspell>
+						<includeinminlist type="number">1</includeinminlist>
+						<order type="number">4</order>
+						<resultstate type="string">all</resultstate>
+						<spellrank type="number">2</spellrank>
+						<type type="string">damage</type>
+					</id-00004>
+				</actions>
+				<activation type="string"> to  Cast a Spell</activation>
+				<activities />
+				<activityusage type="string">itemcount</activityusage>
+				<autocreate type="number">0</autocreate>
+				<bulk type="string">L</bulk>
 				<carried type="number">1</carried>
-				<checkpenalty type="number">0</checkpenalty>
-				<cost type="string">250 gp</cost>
-				<count type="number">1</count>
+				<cost type="string">12 gp</cost>
+				<count type="number">12</count>
+				<craftrequirements type="string">Supply a listed-rank casting of the spell.</craftrequirements>
+				<createactivity type="number">1</createactivity>
+				<dataversion type="number">1.1</dataversion>
 				<description type="formattedtext">
-					<p>This small figurine is carved from a single piece of silvery, spiky stone and resembles a beautiful dryad pouring water into a small pool. When you activate the muse, you are momentarily enlightened with inspiration that bolsters your performance. If you roll a success on your triggering check, you get a critical success instead.</p>
+					<p>This roll of paper or parchment contains a single spell.</p>
+					<p />
+					<h>Heal (2nd Rank)</h>
+					<linklist>
+						<link class="spelldesc" recordname="reference.spells.heal@Pathfinder 2 - Player Core">Heal</link>
+					</linklist>
+					<p>
+						<b>Traits </b>HEALING, MANIPULATE, VITALITY</p>
+					<p>
+						<b>Traditions </b>divine, primal</p>
+					<p>
+						<b>Range </b>varies</p>
+					<p>
+						<b>Targets </b>1 willing living creature or 1 undead creature</p>
+					<p>You channel vital energy to heal the living or damage the undead. If the target is a willing living creature, you restore 1d8 Hit Points. If the target is undead, you deal that amount of vitality damage to it, and it gets a basic Fortitude save. The number of actions you spend when Casting this Spell determines its targets, range, area, and other parameters.</p>
+					<p>&#141; The spell has a range of touch.</p>
+					<p>&#143; <b>(concentrate) </b>The spell has a range of 30 feet. If you're healing a living creature, increase the Hit Points restored by 8.</p>
+					<p>&#144; <b>(concentrate) </b>You disperse vital energy in a 30-foot emanation. This targets all living and undead creatures in the burst.</p>
+					<p>
+						<i>This spell is cast at 2nd rank (base rank: 1st).</i>
+					</p>
+					<p>
+						<b>Heightened</b>
+					</p>
+					<p>
+						<b>(+1) </b>The amount of healing or damage increases by 1d8, and the extra healing for the 2-action version increases by 8.</p>
 				</description>
-				<hardness type="number">0</hardness>
+				<effect type="string">You cast Heal as a 2nd-rank spell.</effect>
 				<isidentified type="number">1</isidentified>
-				<itembt type="number">0</itembt>
-				<itemhp type="number">0</itemhp>
-				<level type="number">6</level>
+				<level type="number">3</level>
+				<librarycategory type="string">Consumable - Magic Scroll</librarycategory>
 				<locked type="number">1</locked>
-				<maxstatbonus type="number">0</maxstatbonus>
-				<methodofuse type="string">affixed to armor</methodofuse>
-				<name type="string">Singing Muse</name>
-				<nonid_name type="string">Magical Figurine</nonid_name>
-				<range type="number">0</range>
-				<reload type="number">0</reload>
-				<speedpenalty type="number">0</speedpenalty>
-				<subtype type="string">Talisman</subtype>
-				<traits type="string">Uncommon, Abjuration, Consumable, Magical, Talisman</traits>
-				<trigger type="string">You attempt a Performance check</trigger>
-				<type type="string">Consumable</type>
-				<weight type="number">0</weight>
+				<methodofuse type="string">held in 1 hand</methodofuse>
+				<name type="string">Scroll of Heal (2nd Rank)</name>
+				<pfslegal type="string">False</pfslegal>
+				<showapplyallactions type="number">1</showapplyallactions>
+				<source type="string">GM Core</source>
+				<spelltraditions type="string">divine, primal</spelltraditions>
+				<spelltraits type="string">Healing, Manipulate, Vitality</spelltraits>
+				<subtype type="string">Magic Scroll</subtype>
+				<traits type="string">Consumable, Magical, Scroll</traits>
+				<type type="string">Consumables</type>
+				<weight type="number">0.1</weight>
 			</id-00016>
 			<id-00017>
 				<actions />
@@ -9816,7 +10277,7 @@
 				<location type="string">backpack</location>
 				<locked type="number">1</locked>
 				<methodofuse type="string">held in 1 hand</methodofuse>
-				<name type="string">Magic Wand - False Vitality</name>
+				<name type="string">X Magic Wand - False Vitality</name>
 				<pfslegal type="string">False</pfslegal>
 				<showapplyallactions type="number">0</showapplyallactions>
 				<source type="string">GM Core</source>
@@ -9868,7 +10329,7 @@
 				<location type="string">backpack</location>
 				<locked type="number">1</locked>
 				<methodofuse type="string">held in 1 hand</methodofuse>
-				<name type="string">Magic Scroll - 2nd-rank Heal</name>
+				<name type="string">X Magic Scroll - 2nd-rank Heal</name>
 				<pfslegal type="string">False</pfslegal>
 				<showapplyallactions type="number">0</showapplyallactions>
 				<source type="string">Pathfinder 2 - GM Core</source>
@@ -9947,7 +10408,7 @@
 				<location type="string">backpack</location>
 				<locked type="number">1</locked>
 				<methodofuse type="string">held in 1 hand</methodofuse>
-				<name type="string">Scroll of Illusory Disguise</name>
+				<name type="string">X Scroll of Illusory Disguise</name>
 				<pfslegal type="string">False</pfslegal>
 				<showapplyallactions type="number">0</showapplyallactions>
 				<source type="string">Pathfinder 2 - GM Core</source>
@@ -10003,7 +10464,7 @@
 				<location type="string">backpack</location>
 				<locked type="number">1</locked>
 				<methodofuse type="string">held in 1 hand</methodofuse>
-				<name type="string">Magic Wand - 2nd-rank Tailwind</name>
+				<name type="string">X Magic Wand - 2nd-rank Tailwind</name>
 				<pfslegal type="string">False</pfslegal>
 				<showapplyallactions type="number">0</showapplyallactions>
 				<source type="string">Pathfinder 2 - GM Core</source>
@@ -10155,14 +10616,14 @@
 				<count type="number">1</count>
 				<itemtype type="string">other</itemtype>
 				<location type="string">backpack</location>
-				<name type="string">Scroll of Girzanje's March (7th rank)</name>
+				<name type="string">X Scroll of Girzanje's March (7th rank)</name>
 				<weight type="number">0</weight>
 			</id-00031>
 			<id-00032>
 				<carried type="number">0</carried>
 				<count type="number">1</count>
 				<location type="string">backpack</location>
-				<name type="string">Scroll of Spectral Hand</name>
+				<name type="string">X Scroll of Spectral Hand</name>
 				<weight type="number">0</weight>
 			</id-00032>
 			<id-00033>
@@ -10644,7 +11105,7 @@
 				<activation type="string">Cast a Spell</activation>
 				<autocreate type="number">0</autocreate>
 				<bulk type="string">L</bulk>
-				<carried type="number">1</carried>
+				<carried type="number">2</carried>
 				<cost type="string">1,900 gp</cost>
 				<count type="number">1</count>
 				<craftrequirements type="string">Supply one casting of all listed ranks of all listed spells.</craftrequirements>
@@ -10764,7 +11225,7 @@
 				<activities />
 				<autocreate type="number">0</autocreate>
 				<bulk type="string">1</bulk>
-				<carried type="number">2</carried>
+				<carried type="number">1</carried>
 				<consumable type="number">0</consumable>
 				<cost type="string">10,000</cost>
 				<count type="number">1</count>
@@ -10808,6 +11269,379 @@
 				<type type="string">Staves</type>
 				<weight type="number">1</weight>
 			</id-00057>
+			<id-00058>
+				<carried type="number">1</carried>
+				<count type="number">1</count>
+				<name type="string">Immovable Rod</name>
+				<weight type="number">0</weight>
+			</id-00058>
+			<id-00059>
+				<actions>
+					<id-00001>
+						<applyusage type="number">0</applyusage>
+						<dmaxstat type="number">0</dmaxstat>
+						<durdicestatmax type="number">0</durdicestatmax>
+						<durmod type="number">10</durmod>
+						<durmult type="number">1</durmult>
+						<effectdcmod type="number">0</effectdcmod>
+						<gmonly type="number">0</gmonly>
+						<label type="string">ATK: 1 status; SAVE: 1 status, fortitude; +1 Will vs. mental effects</label>
+						<order type="number">1</order>
+						<spellrank type="number">7</spellrank>
+						<type type="string">effect</type>
+					</id-00001>
+				</actions>
+				<activation type="string">Cast a Spell ( verbal)</activation>
+				<activities />
+				<activityusage type="string">itemcount</activityusage>
+				<autocreate type="number">0</autocreate>
+				<bulk type="string">L</bulk>
+				<carried type="number">1</carried>
+				<cost type="string">600 gp</cost>
+				<count type="number">1</count>
+				<craftrequirements type="string">Supply a listed-rank casting of the spell.</craftrequirements>
+				<createactivity type="number">1</createactivity>
+				<dataversion type="number">1.1</dataversion>
+				<description type="formattedtext">
+					<p>This roll of paper or parchment contains a single spell.</p>
+					<p />
+					<h>Girzanje's March (7th Rank)</h>
+					<linklist>
+						<link class="spelldesc" recordname="reference.spells.girzanjes_march@Strength of Thousands AP 3 Players Resource">Girzanje's March</link>
+					</linklist>
+					<p>
+						<b>Traits </b>UNCOMMON, AUDITORY, LINGUISTIC, MENTAL</p>
+					<p>
+						<b>Traditions </b>divine, occult</p>
+					<p>
+						<b>Area </b>30-foot burst</p>
+					<p>
+						<b>Duration </b>sustained up to 1 minute</p>
+					<p>You sing a prayer for war, inspiring valor in allies who hear your song. Allied creatures who can hear and understand you gain a +1 status bonus to attack rolls, Fortitude saves, and Will saves against mental effects.</p>
+					<p>
+						<i>This spell is cast at 7th rank (base rank: 4th).</i>
+					</p>
+					<p>
+						<b>Heightened</b>
+					</p>
+					<p>
+						<b>(7th) </b>The status bonus increases to +2.</p>
+					<p>
+						<b>(10th) </b>The status bonus increases to +3.</p>
+				</description>
+				<effect type="string">You cast Girzanje's March as a 7th-rank spell.</effect>
+				<isidentified type="number">1</isidentified>
+				<level type="number">13</level>
+				<librarycategory type="string">Consumable - Magic Scroll</librarycategory>
+				<locked type="number">1</locked>
+				<methodofuse type="string">held in 1 hand</methodofuse>
+				<name type="string">Scroll of Girzanje's March (7th Rank)</name>
+				<pfslegal type="string">False</pfslegal>
+				<showapplyallactions type="number">1</showapplyallactions>
+				<source type="string">GM Core</source>
+				<spelltraditions type="string">divine, occult</spelltraditions>
+				<spelltraits type="string">Uncommon, Auditory, Linguistic, Mental</spelltraits>
+				<subtype type="string">Magic Scroll</subtype>
+				<traits type="string">Consumable, Magical, Scroll</traits>
+				<type type="string">Consumables</type>
+				<weight type="number">0.1</weight>
+			</id-00059>
+			<id-00060>
+				<actions>
+					<id-00001>
+						<applyusage type="number">0</applyusage>
+						<dmaxstat type="number">0</dmaxstat>
+						<durdicestatmax type="number">0</durdicestatmax>
+						<durmod type="number">1</durmod>
+						<durmult type="number">1</durmult>
+						<durunit type="string">hour</durunit>
+						<effectdcmod type="number">0</effectdcmod>
+						<gmonly type="number">0</gmonly>
+						<includeinminlist type="number">1</includeinminlist>
+						<label type="string">Illusory Disguise; SKILL: +4 deception</label>
+						<order type="number">1</order>
+						<spellrank type="number">1</spellrank>
+						<type type="string">effect</type>
+					</id-00001>
+				</actions>
+				<activation type="string"> Cast a Spell</activation>
+				<activities />
+				<activityusage type="string">itemcount</activityusage>
+				<autocreate type="number">0</autocreate>
+				<bulk type="string">L</bulk>
+				<carried type="number">1</carried>
+				<cost type="string">4 gp</cost>
+				<count type="number">1</count>
+				<craftrequirements type="string">Supply a listed-rank casting of the spell.</craftrequirements>
+				<createactivity type="number">1</createactivity>
+				<dataversion type="number">1.1</dataversion>
+				<description type="formattedtext">
+					<p>This roll of paper or parchment contains a single spell.</p>
+					<p />
+					<h>Illusory Disguise (1st Rank)</h>
+					<linklist>
+						<link class="spelldesc" recordname="reference.spells.illusorydisguise@Pathfinder 2 - Player Core">Illusory Disguise</link>
+					</linklist>
+					<p>
+						<b>Traits </b>CONCENTRATE, ILLUSION, MANIPULATE, VISUAL</p>
+					<p>
+						<b>Traditions </b>arcane, occult</p>
+					<p>
+						<b>Range </b>30 feet</p>
+					<p>
+						<b>Targets </b>1 willing creature</p>
+					<p>
+						<b>Duration </b>1 hour</p>
+					<p>You create an illusion that causes the target to appear as another creature of the same body shape, and with roughly similar height (within 6 inches) and weight (within 50 pounds). The disguise is typically good enough to hide their identity, but not to impersonate a specific individual. The spell changes their appearance and voice, but not mannerisms. You can change the appearance of its clothing and worn items, such as making its armor look like a dress. Held items are unaffected, and any worn item removed from the creature returns to its true appearance.</p>
+					<p>Casting illusory disguise counts as setting up a disguise for the Impersonate use of Deception; it ignores any circumstance penalties the target might take for disguising itself as a dissimilar creature, gives a +4 status bonus to Deception checks to prevent others from seeing through the disguise, and lets the target add its level to such Deception checks even if untrained. You can Dismiss this spell.</p>
+					<p>
+						<b>Heightened</b>
+					</p>
+					<p>
+						<b>(3rd) </b>The target can appear as any creature of the same size, even a specific individual. You must have seen an individual to replicate its appearance, and must have heard its voice to replicate its voice.</p>
+					<p>
+						<b>(4th) </b>You can target up to 10 willing creatures. If you target multiple creatures, you can choose a different disguise for each target, but none can impersonate a specific individual. You can Dismiss each disguise individually or all collectively.</p>
+					<p>
+						<b>(7th) </b>As 4th, but you can choose disguises that impersonate specific individuals. You must have seen an individual to replicate its appearance, and must have heard its voice to replicate its voice.</p>
+				</description>
+				<effect type="string">You cast Illusory Disguise as a 1st-rank spell.</effect>
+				<isidentified type="number">1</isidentified>
+				<level type="number">1</level>
+				<librarycategory type="string">Consumable - Magic Scroll</librarycategory>
+				<locked type="number">1</locked>
+				<methodofuse type="string">held in 1 hand</methodofuse>
+				<name type="string">Scroll of Illusory Disguise</name>
+				<pfslegal type="string">False</pfslegal>
+				<showapplyallactions type="number">1</showapplyallactions>
+				<source type="string">GM Core</source>
+				<spelltraditions type="string">arcane, occult</spelltraditions>
+				<spelltraits type="string">Concentrate, Illusion, Manipulate, Visual</spelltraits>
+				<subtype type="string">Magic Scroll</subtype>
+				<traits type="string">Consumable, Magical, Scroll</traits>
+				<type type="string">Consumables</type>
+				<weight type="number">0.1</weight>
+			</id-00060>
+			<id-00061>
+				<actions>
+					<id-00001>
+						<applyusage type="number">0</applyusage>
+						<dmaxstat type="number">0</dmaxstat>
+						<durdicestatmax type="number">0</durdicestatmax>
+						<durmod type="number">1</durmod>
+						<durmult type="number">1</durmult>
+						<durunit type="string">minute</durunit>
+						<effectdcmod type="number">0</effectdcmod>
+						<gmonly type="number">0</gmonly>
+						<includeinminlist type="number">0</includeinminlist>
+						<label type="string">Spectral Hand; Can deliver spells or attacks (120' range)</label>
+						<order type="number">1</order>
+						<spellrank type="number">2</spellrank>
+						<targeting type="string">self</targeting>
+						<type type="string">effect</type>
+					</id-00001>
+					<id-00002>
+						<applyusage type="number">0</applyusage>
+						<damagelist>
+							<id-00001>
+								<bonus type="number">0</bonus>
+								<dice type="dice">d6</dice>
+								<dicestatmax type="number">0</dicestatmax>
+								<statmax type="number">0</statmax>
+								<statmult type="number">1</statmult>
+							</id-00001>
+						</damagelist>
+						<dmgnotspell type="number">0</dmgnotspell>
+						<includeinminlist type="number">0</includeinminlist>
+						<order type="number">2</order>
+						<spellrank type="number">2</spellrank>
+						<type type="string">damage</type>
+					</id-00002>
+				</actions>
+				<activation type="string">Cast a Spell ( somatic, verbal)</activation>
+				<activities />
+				<activityusage type="string">itemcount</activityusage>
+				<autocreate type="number">0</autocreate>
+				<bulk type="string">L</bulk>
+				<carried type="number">1</carried>
+				<cost type="string">12 gp</cost>
+				<count type="number">1</count>
+				<craftrequirements type="string">Supply a listed-rank casting of the spell.</craftrequirements>
+				<createactivity type="number">1</createactivity>
+				<dataversion type="number">1.1</dataversion>
+				<description type="formattedtext">
+					<p>This roll of paper or parchment contains a single spell.</p>
+					<p />
+					<h>Spectral Hand (2nd Rank)</h>
+					<linklist>
+						<link class="spelldesc" recordname="reference.spells.spectralhand@Pathfinder Second Edition Core Rules">Spectral Hand</link>
+					</linklist>
+					<p>
+						<b>Traits </b>NECROMANCY</p>
+					<p>
+						<b>Traditions </b>arcane, occult</p>
+					<p>
+						<b>Range </b>120 feet</p>
+					<p>
+						<b>Duration </b>1 minute</p>
+					<p>You create a semicorporeal hand out of your essence that delivers touch spells for you. Whenever you Cast a Spell with a range of touch, you can have the hand crawl to a target within range along the ground, touch it, and then crawl back to you. When making a melee spell attack with the hand, you use your normal bonuses. The hand can move as far as it needs to within range. The hand has your AC and saves, but any damage to the hand destroys it and causes you to take 1d6 damage.</p>
+				</description>
+				<effect type="string">You cast Spectral Hand as a 2nd-rank spell.</effect>
+				<isidentified type="number">1</isidentified>
+				<level type="number">3</level>
+				<librarycategory type="string">Consumable - Magic Scroll</librarycategory>
+				<locked type="number">1</locked>
+				<methodofuse type="string">held in 1 hand</methodofuse>
+				<name type="string">Scroll of Spectral Hand</name>
+				<pfslegal type="string">False</pfslegal>
+				<showapplyallactions type="number">1</showapplyallactions>
+				<source type="string">GM Core</source>
+				<spelltraditions type="string">arcane, occult</spelltraditions>
+				<spelltraits type="string">Necromancy</spelltraits>
+				<subtype type="string">Magic Scroll</subtype>
+				<traits type="string">Consumable, Magical, Scroll</traits>
+				<type type="string">Consumables</type>
+				<weight type="number">0.1</weight>
+			</id-00061>
+			<id-00062>
+				<actions>
+					<id-00001>
+						<applyusage type="number">0</applyusage>
+						<dmaxstat type="number">0</dmaxstat>
+						<durdicestatmax type="number">0</durdicestatmax>
+						<durmod type="number">1</durmod>
+						<durmult type="number">1</durmult>
+						<durunit type="string">hour</durunit>
+						<effectdcmod type="number">0</effectdcmod>
+						<gmonly type="number">0</gmonly>
+						<includeinminlist type="number">1</includeinminlist>
+						<label type="string">Tailwind; SPEED: +10 status</label>
+						<order type="number">1</order>
+						<spellrank type="number">2</spellrank>
+						<targeting type="string">self</targeting>
+						<type type="string">effect</type>
+					</id-00001>
+				</actions>
+				<activation type="string"> Cast a Spell</activation>
+				<activities />
+				<autocreate type="number">0</autocreate>
+				<bulk type="string">L</bulk>
+				<carried type="number">1</carried>
+				<cost type="string">160 gp</cost>
+				<count type="number">1</count>
+				<craftrequirements type="string">Supply a casting of the spell at the listed rank.</craftrequirements>
+				<createactivity type="number">1</createactivity>
+				<dataversion type="number">1.1</dataversion>
+				<description type="formattedtext">
+					<p>This baton is about a foot long and contains a single spell. The appearance typically relates to the spell within.</p>
+					<p />
+					<h>Tailwind (2nd Rank)</h>
+					<linklist>
+						<link class="spelldesc" recordname="reference.spells.tailwind@Pathfinder 2 - Player Core">Tailwind</link>
+					</linklist>
+					<p>
+						<b>Traits </b>AIR, CONCENTRATE, MANIPULATE</p>
+					<p>
+						<b>Traditions </b>arcane, primal</p>
+					<p>
+						<b>Duration </b>1 hour</p>
+					<p>The wind at your back pushes you to find new horizons. You gain a +10-foot status bonus to your Speed.</p>
+					<p>
+						<i>This spell is cast at 2nd rank (base rank: 1st).</i>
+					</p>
+					<p>
+						<b>Heightened</b>
+					</p>
+					<p>
+						<b>(2nd) </b>The duration increases to 8 hours.</p>
+				</description>
+				<effect type="string">You cast Tailwind as a 2nd-rank spell.</effect>
+				<frequency type="string">once per day, plus overcharge</frequency>
+				<isidentified type="number">1</isidentified>
+				<level type="number">5</level>
+				<librarycategory type="string">Magic Wands - Magic Wand</librarycategory>
+				<locked type="number">1</locked>
+				<methodofuse type="string">held in 1 hand</methodofuse>
+				<name type="string">Wand of Tailwind (2nd Rank)</name>
+				<pfslegal type="string">False</pfslegal>
+				<showapplyallactions type="number">1</showapplyallactions>
+				<source type="string">GM Core</source>
+				<spelltraditions type="string">arcane, primal</spelltraditions>
+				<spelltraits type="string">Air, Concentrate, Manipulate</spelltraits>
+				<subtype type="string">Magic Wand</subtype>
+				<traits type="string">Magical, Wand</traits>
+				<type type="string">Magic Wands</type>
+				<weight type="number">0.1</weight>
+			</id-00062>
+			<id-00063>
+				<actions>
+					<id-00001>
+						<applyusage type="number">0</applyusage>
+						<dmgnotspell type="number">0</dmgnotspell>
+						<heallist>
+							<id-00001>
+								<bonus type="number">4</bonus>
+								<dicestatmax type="number">0</dicestatmax>
+								<stat type="string">sl</stat>
+								<statmax type="number">0</statmax>
+								<statmult type="number">3</statmult>
+							</id-00001>
+						</heallist>
+						<healtype type="string">temp</healtype>
+						<includeinminlist type="number">1</includeinminlist>
+						<order type="number">1</order>
+						<spellrank type="number">2</spellrank>
+						<targeting type="string">self</targeting>
+						<type type="string">heal</type>
+					</id-00001>
+				</actions>
+				<activation type="string"> Cast a Spell</activation>
+				<activities />
+				<autocreate type="number">0</autocreate>
+				<bulk type="string">L</bulk>
+				<carried type="number">1</carried>
+				<cost type="string">160 gp</cost>
+				<count type="number">1</count>
+				<craftrequirements type="string">Supply a casting of the spell at the listed rank.</craftrequirements>
+				<createactivity type="number">1</createactivity>
+				<dataversion type="number">1.1</dataversion>
+				<description type="formattedtext">
+					<p>This baton is about a foot long and contains a single spell. The appearance typically relates to the spell within.</p>
+					<p />
+					<h>False Vitality (2nd Rank)</h>
+					<linklist>
+						<link class="spelldesc" recordname="reference.spells.falsevitality@Pathfinder 2 - Player Core">False Vitality</link>
+					</linklist>
+					<p>
+						<b>Traits </b>CONCENTRATE, MANIPULATE</p>
+					<p>
+						<b>Traditions </b>arcane, occult</p>
+					<p>
+						<b>Duration </b>8 hours</p>
+					<p>You augment your flesh with the energies typically used to manipulate the undead. You gain 10 temporary Hit Points.</p>
+					<p>
+						<b>Heightened</b>
+					</p>
+					<p>
+						<b>(+1) </b>The temporary Hit Points increase by 3.</p>
+				</description>
+				<effect type="string">You cast False Vitality as a 2nd-rank spell.</effect>
+				<frequency type="string">once per day, plus overcharge</frequency>
+				<isidentified type="number">1</isidentified>
+				<level type="number">5</level>
+				<librarycategory type="string">Magic Wands - Magic Wand</librarycategory>
+				<locked type="number">1</locked>
+				<methodofuse type="string">held in 1 hand</methodofuse>
+				<name type="string">Wand of False Vitality</name>
+				<pfslegal type="string">False</pfslegal>
+				<showapplyallactions type="number">1</showapplyallactions>
+				<source type="string">GM Core</source>
+				<spelltraditions type="string">arcane, occult</spelltraditions>
+				<spelltraits type="string">Concentrate, Manipulate</spelltraits>
+				<subtype type="string">Magic Wand</subtype>
+				<traits type="string">Magical, Wand</traits>
+				<type type="string">Magic Wands</type>
+				<weight type="number">0.1</weight>
+			</id-00063>
 		</inventorylist>
 		<keyability type="string">charisma</keyability>
 		<languagelist>
@@ -10836,7 +11670,7 @@
 				<name type="string">Choker (Azlanti, Aklo, Azlanti) )</name>
 			</id-00008>
 		</languagelist>
-		<level type="number">16</level>
+		<level type="number">17</level>
 		<name type="string">Tevok</name>
 		<notes type="string">&lt;codes&gt;\n"^*(S)" Signature Spell taken on this level\n"^(S)" Signature Spell\n"^(B)" Bloodline Spell\n"^ ";Wiz Spellbook from Sorcerer list\n"^( Dummy); Halcyon Speaker Spells cast through Sorcerer Slots\n&lt;/codes&gt;\n\nWizard dedication: Illusion\nBard Dedication Muse: Enigma\nCoin of Fortune (Gold): 6 Ladungen\n\nPrimary Branch:      Cascade Bearers     Lvl: 16\nSecondary Branch: Emerald Boughs      Lvl: 8*\n\nSteeped in History: You gain a +2 circumstance bonus to Recall Knowledge about the Magaambya, the tenets or history of your branch, and members of your branch.\nBranch Influence +: You gain a +2 circumstance bonus on Deception, Diplomacy, Intimidation, and Performance checks to interact with members of the branch\n\n\nCollegiate Attendant: Arcane Cantrip Scatter Scree \n\nSkilled Heritage: (Diplomacy) Lvl 1 Trained Lvl 5 Expert \n\nBlau Gelbe Perle von Lehrer Ot -&gt; Armband\nCantrip: Read Aura zusätzlich\nZimmer E (letztes Zimmer Süd Osten Hauptgang)\nNotes: \nIgnatci -&gt; Rabatt für Alchemistische Ausrüstung\nEsi: Unser Guide, hat ein Messi Zimmer\nChizire: Frat boy\nAnker: Gnollart, sehr scheu. Lieb aber nicht hamlos\nLumusi Yao: Köchin. Gibt uns eine Glasperle(Frucht) fürs Armband. Aushilfe gesucht -&gt; Downtime income\nXhokan: Kobold Quartermaster Pulverfass. Perle formen aus Lehm für ihn, Perle von Ihm fürs Armband(Prall gefüllter Sack). Stipendium (40gold initial, jeden Monat 4gold). Hat Pergament, Tinte, Öle, Tränke, ... at all. Weiss wer was hat was er nicht slebst hat. Er kauft uns auch Gegenstände ab. \nHeibram. Zwerg. \nAufgabe von Heibram und Esi: Geheimer Markt Küken(mind 4) von Blauen Hühnern Ojofiri, Bäuerin will wieder züchten.\nOkoro: Human Athlet, Brettspiele Fan\n\nLehrerin Ulava (ambivalent .. vieleicht wird aus euch ja was ... oder auch nicht)\nLehrer Zuma (Excentrischer Halborc, defensive magie, Wahrsager?)\nLeherer Ayuwari (Warrior)\n\nDajermube\n1x reroll +4 (Mythisch)\n1x Harm or Heal auf 8tem Grad\n1x Sunburst or Moonburst 8th (verbraucht)</notes>
 		<portrait type="token">portraits/Strength of Thousands/tevok.webp</portrait>
@@ -10844,12 +11678,12 @@
 			<attacks>
 				<id-00001>
 					<name type="string">Simple weapons</name>
-					<prof type="number">20</prof>
+					<prof type="number">21</prof>
 					<proflevel type="string">expert</proflevel>
 				</id-00001>
 				<id-00002>
 					<name type="string">Unarmed attacks</name>
-					<prof type="number">20</prof>
+					<prof type="number">21</prof>
 					<proflevel type="string">expert</proflevel>
 				</id-00002>
 			</attacks>
@@ -10871,7 +11705,7 @@
 				</id-00003>
 				<id-00004>
 					<name type="string">Unarmored</name>
-					<prof type="number">20</prof>
+					<prof type="number">21</prof>
 					<proflevel type="string">expert</proflevel>
 				</id-00004>
 			</defenses>
@@ -10881,32 +11715,32 @@
 					<itemmod type="number">0</itemmod>
 					<miscmod type="number">0</miscmod>
 					<name type="string">Sorcerer</name>
-					<prof type="number">18</prof>
+					<prof type="number">19</prof>
 					<proflevel type="string">trained</proflevel>
 					<tempmod type="number">0</tempmod>
-					<total type="number">33</total>
+					<total type="number">34</total>
 				</id-00001>
 				<id-00002>
 					<abilitymod type="number">5</abilitymod>
 					<itemmod type="number">0</itemmod>
 					<miscmod type="number">0</miscmod>
 					<name type="string">All</name>
-					<prof type="number">22</prof>
+					<prof type="number">23</prof>
 					<proflevel type="string">master</proflevel>
 					<spellclass_prof_type type="string">satk</spellclass_prof_type>
 					<tempmod type="number">0</tempmod>
-					<total type="number">27</total>
+					<total type="number">28</total>
 				</id-00002>
 				<id-00003>
 					<abilitymod type="number">5</abilitymod>
 					<itemmod type="number">0</itemmod>
 					<miscmod type="number">0</miscmod>
 					<name type="string">All</name>
-					<prof type="number">22</prof>
+					<prof type="number">23</prof>
 					<proflevel type="string">master</proflevel>
 					<spellclass_prof_type type="string">sdc</spellclass_prof_type>
 					<tempmod type="number">0</tempmod>
-					<total type="number">37</total>
+					<total type="number">38</total>
 				</id-00003>
 			</spellclass>
 		</proficiencies>
@@ -10920,27 +11754,27 @@
 		<saves>
 			<fortitude>
 				<abilitymod type="number">4</abilitymod>
-				<base type="number">20</base>
+				<base type="number">21</base>
 				<misc type="number">2</misc>
 				<proflevel type="string">expert</proflevel>
 				<temporary type="number">0</temporary>
-				<total type="number">26</total>
+				<total type="number">27</total>
 			</fortitude>
 			<reflex>
 				<abilitymod type="number">4</abilitymod>
-				<base type="number">20</base>
+				<base type="number">21</base>
 				<misc type="number">2</misc>
 				<proflevel type="string">expert</proflevel>
 				<temporary type="number">0</temporary>
-				<total type="number">26</total>
+				<total type="number">27</total>
 			</reflex>
 			<will>
 				<abilitymod type="number">1</abilitymod>
-				<base type="number">20</base>
+				<base type="number">23</base>
 				<misc type="number">2</misc>
-				<proflevel type="string">expert</proflevel>
+				<proflevel type="string">master</proflevel>
 				<temporary type="number">0</temporary>
-				<total type="number">23</total>
+				<total type="number">26</total>
 			</will>
 		</saves>
 		<shieldraised type="number">0</shieldraised>
@@ -10950,146 +11784,146 @@
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Perception</label>
 				<misc type="number">0</misc>
-				<prof type="number">20</prof>
-				<proflevel type="string">expert</proflevel>
+				<prof type="number">23</prof>
+				<proflevel type="string">master</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">1</stat>
 				<state type="number">0</state>
 				<statname type="string">wisdom</statname>
-				<total type="number">21</total>
+				<total type="number">24</total>
 			</id-00001>
 			<id-00002>
 				<armorcheckmultiplier type="number">1</armorcheckmultiplier>
 				<label type="string">Stealth</label>
 				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">4</stat>
 				<state type="number">0</state>
 				<statname type="string">dexterity</statname>
-				<total type="number">22</total>
+				<total type="number">23</total>
 			</id-00002>
 			<id-00003>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Lore</label>
 				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">1</state>
 				<statname type="string">intelligence</statname>
 				<sublabel type="string">Nantambu Lore</sublabel>
-				<total type="number">23</total>
+				<total type="number">24</total>
 			</id-00003>
 			<id-00004>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Performance</label>
-				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<misc type="number">2</misc>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">charisma</statname>
-				<total type="number">23</total>
+				<total type="number">26</total>
 			</id-00004>
 			<id-00005>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Arcana</label>
 				<misc type="number">2</misc>
-				<prof type="number">22</prof>
+				<prof type="number">23</prof>
 				<proflevel type="string">master</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
-				<total type="number">29</total>
+				<total type="number">30</total>
 			</id-00005>
 			<id-00006>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Occultism</label>
 				<misc type="number">0</misc>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
-				<total type="number">25</total>
+				<total type="number">26</total>
 			</id-00006>
 			<id-00007>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Diplomacy</label>
 				<misc type="number">1</misc>
-				<prof type="number">22</prof>
-				<proflevel type="string">master</proflevel>
+				<prof type="number">25</prof>
+				<proflevel type="string">legendary</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">charisma</statname>
-				<total type="number">28</total>
+				<total type="number">31</total>
 			</id-00007>
 			<id-00008>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Nature</label>
 				<misc type="number">0</misc>
-				<prof type="number">22</prof>
+				<prof type="number">23</prof>
 				<proflevel type="string">master</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">1</stat>
 				<state type="number">0</state>
 				<statname type="string">wisdom</statname>
-				<total type="number">23</total>
+				<total type="number">24</total>
 			</id-00008>
 			<id-00009>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Medicine</label>
 				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">1</stat>
 				<state type="number">0</state>
 				<statname type="string">wisdom</statname>
-				<total type="number">19</total>
+				<total type="number">20</total>
 			</id-00009>
 			<id-00010>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Crafting</label>
 				<misc type="number">2</misc>
-				<prof type="number">24</prof>
+				<prof type="number">25</prof>
 				<proflevel type="string">legendary</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
-				<total type="number">31</total>
+				<total type="number">32</total>
 			</id-00010>
 			<id-00011>
 				<armorcheckmultiplier type="number">1</armorcheckmultiplier>
 				<label type="string">Acrobatics</label>
 				<misc type="number">1</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">4</stat>
 				<state type="number">0</state>
 				<statname type="string">dexterity</statname>
-				<total type="number">23</total>
+				<total type="number">24</total>
 			</id-00011>
 			<id-00012>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Religion</label>
 				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">1</stat>
 				<state type="number">0</state>
 				<statname type="string">wisdom</statname>
-				<total type="number">19</total>
+				<total type="number">20</total>
 			</id-00012>
 			<id-00013>
 				<armorcheckmultiplier type="number">1</armorcheckmultiplier>
@@ -11106,37 +11940,37 @@
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Intimidation</label>
 				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">charisma</statname>
-				<total type="number">23</total>
+				<total type="number">24</total>
 			</id-00014>
 			<id-00015>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Deception</label>
 				<misc type="number">0</misc>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">charisma</statname>
-				<total type="number">25</total>
+				<total type="number">26</total>
 			</id-00015>
 			<id-00016>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Society</label>
 				<misc type="number">2</misc>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
-				<total type="number">27</total>
+				<total type="number">28</total>
 			</id-00016>
 			<id-00017>
 				<armorcheckmultiplier type="number">1</armorcheckmultiplier>
@@ -11164,54 +11998,66 @@
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Lore</label>
 				<misc type="number">0</misc>
-				<prof type="number">24</prof>
+				<prof type="number">25</prof>
 				<proflevel type="string">legendary</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
 				<sublabel type="string">Academia</sublabel>
-				<total type="number">29</total>
+				<total type="number">30</total>
 			</id-00019>
 			<id-00020>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Lore</label>
 				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
 				<sublabel type="string">Aliens</sublabel>
-				<total type="number">23</total>
+				<total type="number">24</total>
 			</id-00020>
 			<id-00021>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Lore</label>
 				<misc type="number">0</misc>
-				<prof type="number">24</prof>
+				<prof type="number">25</prof>
 				<proflevel type="string">legendary</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
 				<sublabel type="string">Akiton</sublabel>
-				<total type="number">29</total>
+				<total type="number">30</total>
 			</id-00021>
 			<id-00022>
 				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
 				<label type="string">Lore</label>
 				<misc type="number">0</misc>
-				<prof type="number">18</prof>
+				<prof type="number">19</prof>
 				<proflevel type="string">trained</proflevel>
 				<showonminisheet type="number">1</showonminisheet>
 				<stat type="number">5</stat>
 				<state type="number">0</state>
 				<statname type="string">intelligence</statname>
 				<sublabel type="string">Piloting</sublabel>
-				<total type="number">23</total>
+				<total type="number">24</total>
 			</id-00022>
+			<id-00023>
+				<armorcheckmultiplier type="number">0</armorcheckmultiplier>
+				<label type="string">Lore</label>
+				<misc type="number">0</misc>
+				<prof type="number">25</prof>
+				<proflevel type="string">legendary</proflevel>
+				<stat type="number">5</stat>
+				<state type="number">0</state>
+				<statname type="string">intelligence</statname>
+				<sublabel type="string">Piloting (Gnome Obsession)</sublabel>
+				<total type="number">30</total>
+			</id-00023>
 		</skilllist>
 		<skillpoints>
 			<spent type="number">0</spent>
@@ -11568,6 +12414,23 @@
 					<p>You have achieved mastery over the magic in your blood. Your proficiency ranks for spell attack modifiers and spell DCs increase to master.</p>
 				</text>
 			</id-00015>
+			<id-00016>
+				<automation type="string">[will legendary][EFFECT char SAVERESULT: +1 will, critical-failure][EFFECT char SAVEDAMAGEPER: 50 will, failure]</automation>
+				<automation_applied type="string">=</automation_applied>
+				<classname type="string">Sorcerer</classname>
+				<level type="number">17</level>
+				<level_applied type="number">17</level_applied>
+				<locked type="number">1</locked>
+				<name type="string">Majestic Will</name>
+				<shortcut type="windowreference">
+					<class>referenceclassability</class>
+					<recordname>....specialabilitylist.id-00016</recordname>
+				</shortcut>
+				<source type="string">Sorcerer</source>
+				<text type="formattedtext">
+					<p>Your mind and will are tempered by your mastery of magical forces. Your proficiency rank for Will saves increases to master. When you roll a success on a Will save, you get a critical success instead.</p>
+				</text>
+			</id-00016>
 			<id-00018>
 				<activities />
 				<category type="string">Bard</category>
@@ -11637,7 +12500,7 @@
 		</speed>
 		<spelldisplaymode type="string">action</spelldisplaymode>
 		<spelldisplaymode_gm type="string">action</spelldisplaymode_gm>
-		<spellmode type="string">combat</spellmode>
+		<spellmode type="string">standard</spellmode>
 		<spellset>
 			<id-00001>
 				<availablelevel0 type="number">2</availablelevel0>
@@ -11651,18 +12514,18 @@
 				<availablelevel7 type="number">0</availablelevel7>
 				<availablelevel8 type="number">0</availablelevel8>
 				<availablelevel9 type="number">0</availablelevel9>
-				<cl type="number">16</cl>
+				<cl type="number">17</cl>
 				<dc>
 					<ability type="string">intelligence</ability>
 					<abilitymod type="number">5</abilitymod>
 					<item type="number">0</item>
 					<misc type="number">0</misc>
-					<prof type="number">22</prof>
+					<prof type="number">23</prof>
 					<proflevel type="string">master</proflevel>
-					<roll type="number">27</roll>
+					<roll type="number">28</roll>
 					<rolltempmod type="number">0</rolltempmod>
 					<tempmod type="number">0</tempmod>
-					<total type="number">37</total>
+					<total type="number">38</total>
 				</dc>
 				<label type="string">Wizard Spellcasting</label>
 				<levels>
@@ -12091,7 +12954,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">Bullhorn</name>
-								<prepared type="number">0</prepared>
+								<prepared type="number">1</prepared>
 								<showapplyallactions type="number">0</showapplyallactions>
 								<source type="string">Player Core 2</source>
 								<spcost type="number">0</spcost>
@@ -12103,7 +12966,7 @@
 							</id-00008>
 						</spells>
 						<totalcast type="number">0</totalcast>
-						<totalprepared type="number">1</totalprepared>
+						<totalprepared type="number">2</totalprepared>
 					</level0>
 					<level1>
 						<level type="number">1</level>
@@ -13472,6 +14335,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">See the Unseen</name>
+								<prepared type="number">1</prepared>
 								<showapplyallactions type="number">0</showapplyallactions>
 								<source type="string">Player Core</source>
 								<spcost type="number">3</spcost>
@@ -14173,6 +15037,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">Befitting Attire</name>
+								<prepared type="number">0</prepared>
 								<range type="string">30 feet</range>
 								<showapplyallactions type="number">0</showapplyallactions>
 								<source type="string">Impossible Magic</source>
@@ -14270,11 +15135,11 @@
 							</id-00017>
 						</spells>
 						<totalcast type="number">0</totalcast>
-						<totalprepared type="number">2</totalprepared>
+						<totalprepared type="number">3</totalprepared>
 					</level2>
 					<level3>
 						<level type="number">3</level>
-						<maxprepared type="number">1</maxprepared>
+						<maxprepared type="number">2</maxprepared>
 						<spells>
 							<id-00001>
 								<actions>
@@ -15407,6 +16272,70 @@
 								<traditions type="string">arcane, divine, occult</traditions>
 								<traits type="string">CONCENTRATE, MANIPULATE, TELEPORTATION</traits>
 							</id-00020>
+							<id-00021>
+								<actions>
+									<id-00001>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">1</durmod>
+										<durmult type="number">1</durmult>
+										<durunit type="string">minute</durunit>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">1</includeinminlist>
+										<label type="string">Wall of Wind (5'x60'30', Physical Ammo can't pass)</label>
+										<order type="number">1</order>
+										<type type="string">effect</type>
+									</id-00001>
+									<id-00002>
+										<apply type="string">roll</apply>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">0</durmod>
+										<durmult type="number">1</durmult>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">1</includeinminlist>
+										<label type="string">Wall of Wind (Larger Ranged); ATK: -2 circumstance, ranged</label>
+										<order type="number">2</order>
+										<type type="string">effect</type>
+									</id-00002>
+									<id-00003>
+										<atkmod type="number">0</atkmod>
+										<includeinminlist type="number">1</includeinminlist>
+										<order type="number">3</order>
+										<savedcmod type="number">0</savedcmod>
+										<savetype type="string">fortitude</savetype>
+										<type type="string">cast</type>
+									</id-00003>
+								</actions>
+								<cast type="number">0</cast>
+								<casting type="string"></casting>
+								<critfailure type="string">As failure, and the creature is pushed 10 feet away from the wall.</critfailure>
+								<critsuccess type="string">The creature can move through the wall normally this turn.</critsuccess>
+								<duration type="string">1 minute</duration>
+								<effects type="formattedtext">
+									<p>You create a barrier of gusting winds that hinders anything moving through it. The wall of swirling winds is 5 feet thick, 60 feet long, and 30 feet high. The wall stands vertically, but you can shape its path. Though the wall of wind distorts the air, it does not hamper sight. The wall has the following effects.</p>
+									<list>
+										<li>Ammunition from physical ranged attacks-such as arrows, bolts, sling bullets, and other objects of similar size-can't pass through the wall. Attacks with bigger ranged weapons, such as javelins, take a -2 circumstance penalty to their attack rolls if their paths pass through the wall. Massive ranged weapons and spell effects that don't create physical objects pass through the wall with no penalty.</li>
+										<li>The wall is difficult terrain to creatures attempting to move overland through it. Gases, including creatures in vapor form, can't pass through the wall.</li>
+										<li>A creature that attempts to fly through the wall using a move action must attempt a Fortitude save.</li>
+									</list>
+								</effects>
+								<failure type="string">The wall stops the movement of the flying creature, and any remaining movement from its current action is wasted.</failure>
+								<level type="number">3</level>
+								<linkedspells />
+								<locked type="number">1</locked>
+								<name type="string">Wall of Wind</name>
+								<prepared type="number">2</prepared>
+								<range type="string">120 feet</range>
+								<showapplyallactions type="number">0</showapplyallactions>
+								<source type="string">Player Core</source>
+								<spcost type="number">5</spcost>
+								<success type="string">The flying creature can move through the wall this turn, but the wall is difficult terrain.</success>
+								<traditions type="string">arcane, primal</traditions>
+								<traits type="string">AIR, CONCENTRATE, MANIPULATE</traits>
+							</id-00021>
 							<id-00022>
 								<actions>
 									<id-00001>
@@ -15427,6 +16356,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">Shift Blame (Split Slot)</name>
+								<prepared type="number">0</prepared>
 								<range type="string">30 feet</range>
 								<savingthrow type="string">Will</savingthrow>
 								<showapplyallactions type="number">0</showapplyallactions>
@@ -15471,7 +16401,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">Pocket Library</name>
-								<prepared type="number">1</prepared>
+								<prepared type="number">0</prepared>
 								<showapplyallactions type="number">0</showapplyallactions>
 								<source type="string">Secrets of Magic</source>
 								<sourceoriginal type="string">Pathfinder 2 RPG - Secrets of Magic</sourceoriginal>
@@ -15543,7 +16473,7 @@
 							</id-00024>
 						</spells>
 						<totalcast type="number">0</totalcast>
-						<totalprepared type="number">2</totalprepared>
+						<totalprepared type="number">3</totalprepared>
 					</level3>
 					<level4>
 						<level type="number">4</level>
@@ -16309,7 +17239,7 @@
 					</level4>
 					<level5>
 						<level type="number">5</level>
-						<maxprepared type="number">2</maxprepared>
+						<maxprepared type="number">1</maxprepared>
 						<spells>
 							<id-00001>
 								<actions>
@@ -16901,6 +17831,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">Toxic Cloud</name>
+								<prepared type="number">1</prepared>
 								<range type="string">120 feet</range>
 								<savingthrow type="string">basic Fortitude</savingthrow>
 								<showapplyallactions type="number">0</showapplyallactions>
@@ -16990,7 +17921,7 @@
 									</id-00006>
 								</actions>
 								<area type="string">50-foot burst</area>
-								<cast type="number">1</cast>
+								<cast type="number">0</cast>
 								<casting type="string"></casting>
 								<critfailure type="string">The enemy is frightened 3 and stunned 2.</critfailure>
 								<critsuccess type="string">The enemy is unaffected.</critsuccess>
@@ -17003,7 +17934,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">Shock and Awe</name>
-								<prepared type="number">2</prepared>
+								<prepared type="number">1</prepared>
 								<range type="string">100 feet</range>
 								<savingthrow type="string">Will</savingthrow>
 								<showapplyallactions type="number">1</showapplyallactions>
@@ -17136,8 +18067,46 @@
 								<traditions type="string">arcane, occult</traditions>
 								<traits type="string">FIRE, ILLUSION, MANIPULATE, SUBTLE</traits>
 							</id-00013>
+							<id-00014>
+								<actions>
+									<id-00001>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">10</durmod>
+										<durmult type="number">1</durmult>
+										<durunit type="string">minute</durunit>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">1</includeinminlist>
+										<label type="string">See the Unseen</label>
+										<order type="number">1</order>
+										<targeting type="string">self</targeting>
+										<type type="string">effect</type>
+									</id-00001>
+								</actions>
+								<casting type="string"></casting>
+								<duration type="string">10 minutes</duration>
+								<effects type="formattedtext">
+									<p>Your gaze pierces through illusions and finds invisible creatures and spirits. You can see invisible creatures as though they weren't invisible, although their features are blurred, making them concealed and difficult to identify. You can also see incorporeal creatures, like ghosts, phased through an object from within 10 feet of an object's surface as blurry shapes seen through those objects. Subtler clues also grant you a +2 status bonus to checks you make to disbelieve illusions.</p>
+								</effects>
+								<heightened type="formattedtext">
+									<p>
+										<b>(5th) </b>This spell has a duration of 8 hours.</p>
+								</heightened>
+								<level type="number">2</level>
+								<linkedspells />
+								<locked type="number">1</locked>
+								<name type="string">See the Unseen</name>
+								<prepared type="number">0</prepared>
+								<showapplyallactions type="number">0</showapplyallactions>
+								<source type="string">Player Core</source>
+								<spcost type="number">9</spcost>
+								<superscripts type="string">H</superscripts>
+								<traditions type="string">arcane, divine, occult</traditions>
+								<traits type="string">CONCENTRATE, MANIPULATE, REVELATION</traits>
+							</id-00014>
 						</spells>
-						<totalcast type="number">1</totalcast>
+						<totalcast type="number">0</totalcast>
 						<totalprepared type="number">2</totalprepared>
 					</level5>
 					<level6>
@@ -17205,7 +18174,7 @@
 								<linkedspells />
 								<locked type="number">1</locked>
 								<name type="string">Dragon Form</name>
-								<prepared type="number">1</prepared>
+								<prepared type="number">0</prepared>
 								<showapplyallactions type="number">0</showapplyallactions>
 								<source type="string">Player Core</source>
 								<spcost type="number">11</spcost>
@@ -17407,13 +18376,6 @@
 								<traditions type="string">arcane, divine, occult</traditions>
 								<traits type="string">CONCENTRATE, DEATH, MANIPULATE, VOID</traits>
 							</id-00004>
-							<id-00005>
-								<actions />
-								<cast type="number">0</cast>
-								<name type="string">To be Determined</name>
-								<showapplyallactions type="number">1</showapplyallactions>
-								<spcost type="number">11</spcost>
-							</id-00005>
 							<id-00006>
 								<actions>
 									<id-00001>
@@ -17627,6 +18589,39 @@
 								<traditions type="string">arcane</traditions>
 								<traits type="string">ATTACK, CONCENTRATE, MANIPULATE</traits>
 							</id-00009>
+							<id-00010>
+								<actions>
+									<id-00001>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">10</durmod>
+										<durmult type="number">1</durmult>
+										<durunit type="string">minute</durunit>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">1</includeinminlist>
+										<label type="string">Truesight</label>
+										<order type="number">1</order>
+										<targeting type="string">self</targeting>
+										<type type="string">effect</type>
+									</id-00001>
+								</actions>
+								<casting type="string"></casting>
+								<duration type="string">10 minutes</duration>
+								<effects type="formattedtext">
+									<p>You see things within 60 feet as they actually are. The GM rolls a secret counteract check against any illusion, morph, or polymorph effect in the area, but only for the purpose of determining whether you see through it (for instance, if the check succeeds against a polymorph spell, you can see the creature's true form, but you don't end the polymorph spell).</p>
+								</effects>
+								<level type="number">6</level>
+								<linkedspells />
+								<locked type="number">1</locked>
+								<name type="string">Truesight</name>
+								<prepared type="number">1</prepared>
+								<showapplyallactions type="number">0</showapplyallactions>
+								<source type="string">Player Core</source>
+								<spcost type="number">11</spcost>
+								<traditions type="string">arcane, divine, occult, primal</traditions>
+								<traits type="string">CONCENTRATE, MANIPULATE, REVELATION</traits>
+							</id-00010>
 							<id-00011>
 								<actions>
 									<id-00001>
@@ -18221,18 +19216,18 @@
 				<availablelevel8 type="number">0</availablelevel8>
 				<availablelevel9 type="number">0</availablelevel9>
 				<castertype type="string">spontaneous</castertype>
-				<cl type="number">16</cl>
+				<cl type="number">17</cl>
 				<dc>
 					<ability type="string">charisma</ability>
 					<abilitymod type="number">5</abilitymod>
 					<item type="number">0</item>
 					<misc type="number">0</misc>
-					<prof type="number">22</prof>
+					<prof type="number">23</prof>
 					<proflevel type="string">master</proflevel>
-					<roll type="number">27</roll>
+					<roll type="number">28</roll>
 					<rolltempmod type="number">0</rolltempmod>
 					<tempmod type="number">0</tempmod>
-					<total type="number">37</total>
+					<total type="number">38</total>
 				</dc>
 				<label type="string">Bard Spellcasting</label>
 				<levels>
@@ -18413,18 +19408,18 @@
 				<availablelevel7 type="number">0</availablelevel7>
 				<availablelevel8 type="number">0</availablelevel8>
 				<availablelevel9 type="number">0</availablelevel9>
-				<cl type="number">1</cl>
+				<cl type="number">2</cl>
 				<dc>
 					<ability type="string">charisma</ability>
 					<abilitymod type="number">5</abilitymod>
 					<item type="number">0</item>
 					<misc type="number">0</misc>
-					<prof type="number">18</prof>
+					<prof type="number">19</prof>
 					<proflevel type="string">trained</proflevel>
-					<roll type="number">23</roll>
+					<roll type="number">24</roll>
 					<rolltempmod type="number">0</rolltempmod>
 					<tempmod type="number">0</tempmod>
-					<total type="number">33</total>
+					<total type="number">34</total>
 				</dc>
 				<label type="string">Occult Innate Spells</label>
 				<levels>
@@ -18512,7 +19507,7 @@
 			</id-00003>
 			<id-00004>
 				<availablelevel0 type="number">5</availablelevel0>
-				<availablelevel1 type="number">5</availablelevel1>
+				<availablelevel1 type="number">4</availablelevel1>
 				<availablelevel10 type="number">0</availablelevel10>
 				<availablelevel2 type="number">4</availablelevel2>
 				<availablelevel3 type="number">4</availablelevel3>
@@ -18520,21 +19515,21 @@
 				<availablelevel5 type="number">4</availablelevel5>
 				<availablelevel6 type="number">4</availablelevel6>
 				<availablelevel7 type="number">4</availablelevel7>
-				<availablelevel8 type="number">5</availablelevel8>
-				<availablelevel9 type="number">0</availablelevel9>
+				<availablelevel8 type="number">4</availablelevel8>
+				<availablelevel9 type="number">3</availablelevel9>
 				<castertype type="string">spontaneous</castertype>
-				<cl type="number">16</cl>
+				<cl type="number">17</cl>
 				<dc>
 					<ability type="string">charisma</ability>
 					<abilitymod type="number">5</abilitymod>
 					<item type="number">0</item>
 					<misc type="number">0</misc>
-					<prof type="number">22</prof>
+					<prof type="number">23</prof>
 					<proflevel type="string">master</proflevel>
-					<roll type="number">27</roll>
+					<roll type="number">28</roll>
 					<rolltempmod type="number">0</rolltempmod>
 					<tempmod type="number">0</tempmod>
-					<total type="number">37</total>
+					<total type="number">38</total>
 				</dc>
 				<label type="string">Sorcerer</label>
 				<levels>
@@ -19216,7 +20211,7 @@
 										<type type="string">damage</type>
 									</id-00001>
 								</actions>
-								<cast type="number">1</cast>
+								<cast type="number">0</cast>
 								<casting type="string"> to </casting>
 								<effects type="formattedtext">
 									<p>You fire a shard of solidified magic toward a creature that you can see. It automatically hits and deals 1d4+1 force damage. For each additional action you use when Casting the Spell, increase the number of shards you shoot by one, to a maximum of three shards for 3 actions. You choose the target for each shard individually. If you shoot more than one shard at the same target, combine the damage before applying bonuses or penalties to damage, resistances, weaknesses, and so forth.</p>
@@ -19565,7 +20560,7 @@
 								<traits type="string">ATTACK, CONCENTRATE, FIRE, MANIPULATE</traits>
 							</id-00009>
 						</spells>
-						<totalcast type="number">1</totalcast>
+						<totalcast type="number">0</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level2>
 					<level3>
@@ -21401,7 +22396,7 @@
 										<type type="string">effect</type>
 									</id-00004>
 								</actions>
-								<cast type="number">1</cast>
+								<cast type="number">0</cast>
 								<casting type="string"></casting>
 								<critfailure type="string">The target is slowed 2 for 1 minute.</critfailure>
 								<critsuccess type="string">The target is unaffected.</critsuccess>
@@ -21816,7 +22811,7 @@
 								<traits type="string">CONCENTRATE, MANIPULATE</traits>
 							</id-00012>
 						</spells>
-						<totalcast type="number">1</totalcast>
+						<totalcast type="number">0</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level6>
 					<level7>
@@ -21849,7 +22844,7 @@
 										<type type="string">effect</type>
 									</id-00002>
 								</actions>
-								<cast type="number">1</cast>
+								<cast type="number">0</cast>
 								<casting type="string"></casting>
 								<duration type="string">until the start of your next turn</duration>
 								<effects type="formattedtext">
@@ -22488,7 +23483,7 @@
 								<traits type="string">CONCENTRATE, MANIPULATE</traits>
 							</id-00016>
 						</spells>
-						<totalcast type="number">1</totalcast>
+						<totalcast type="number">0</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level7>
 					<level8>
@@ -22662,7 +23657,6 @@
 								<casting type="string"></casting>
 								<critfailure type="string">The creature takes double damage, is immobilized by a layer of ice, and is slowed 1 as long as its immobilized. The ice is an object with 60 Hit Points, Hardness 5, immunity to cold damage, and vulnerability 10 to fire. It has object immunities (page 269) and is destroyed if the target Escapes.</critfailure>
 								<critsuccess type="string">The creature is unaffected.</critsuccess>
-								<dataversion type="number">0</dataversion>
 								<effects type="formattedtext">
 									<p>A jagged crack opens in the air, dealing 12d8 cold damage as it draws away warmth. Each creature along the rift must attempt a Fortitude save.</p>
 								</effects>
@@ -23265,7 +24259,72 @@
 					<level9>
 						<level type="number">9</level>
 						<maxprepared type="number">0</maxprepared>
-						<spells />
+						<spells>
+							<id-00002>
+								<actions>
+									<id-00001>
+										<atkmod type="number">0</atkmod>
+										<includeinminlist type="number">1</includeinminlist>
+										<onmissdamage type="string">half</onmissdamage>
+										<order type="number">1</order>
+										<savedcmod type="number">0</savedcmod>
+										<savetype type="string">fortitude</savetype>
+										<type type="string">cast</type>
+									</id-00001>
+									<id-00002>
+										<damagelist>
+											<id-00001>
+												<bonus type="number">75</bonus>
+												<dicestatmax type="number">0</dicestatmax>
+												<statmax type="number">0</statmax>
+												<statmult type="number">0</statmult>
+											</id-00001>
+										</damagelist>
+										<dmgnotspell type="number">0</dmgnotspell>
+										<includeinminlist type="number">0</includeinminlist>
+										<order type="number">2</order>
+										<resultstate type="string">all</resultstate>
+										<type type="string">damage</type>
+									</id-00002>
+									<id-00003>
+										<dmaxstat type="number">0</dmaxstat>
+										<durdicestatmax type="number">0</durdicestatmax>
+										<durmod type="number">1</durmod>
+										<durmult type="number">1</durmult>
+										<durunit type="string">minute</durunit>
+										<effectdcmod type="number">0</effectdcmod>
+										<gmonly type="number">0</gmonly>
+										<includeinminlist type="number">1</includeinminlist>
+										<label type="string">Implosion (Sustained)</label>
+										<order type="number">3</order>
+										<targeting type="string">self</targeting>
+										<type type="string">effect</type>
+									</id-00003>
+								</actions>
+								<casting type="string"></casting>
+								<duration type="string">sustained up to 1 minute</duration>
+								<effects type="formattedtext">
+									<p>You crush the target by causing it to collapse in on itself, dealing 75 damage. The first time each round you Sustain the spell, you must choose a new target to be subject to the same effect; the same creature can never be targeted more than once with a single casting of this spell. You also can't affect more than one creature per turn with implosion. You can't target a creature that's incorporeal, gaseous, or liquid, or otherwise lacking a solid form.</p>
+								</effects>
+								<heightened type="formattedtext">
+									<p>
+										<b>(+1) </b>The damage increases by 10.</p>
+								</heightened>
+								<level type="number">9</level>
+								<linkedspells />
+								<locked type="number">1</locked>
+								<name type="string">(B) Implosion</name>
+								<range type="string">30 feet</range>
+								<savingthrow type="string">basic Fortitude</savingthrow>
+								<showapplyallactions type="number">0</showapplyallactions>
+								<source type="string">Player Core</source>
+								<spcost type="number">17</spcost>
+								<superscripts type="string">H</superscripts>
+								<targets type="string">1 corporeal creature</targets>
+								<traditions type="string">arcane, primal</traditions>
+								<traits type="string">CONCENTRATE, MANIPULATE</traits>
+							</id-00002>
+						</spells>
 						<totalcast type="number">0</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level9>
@@ -23287,18 +24346,18 @@
 				<availablelevel8 type="number">0</availablelevel8>
 				<availablelevel9 type="number">0</availablelevel9>
 				<castertype type="string">points</castertype>
-				<cl type="number">16</cl>
+				<cl type="number">17</cl>
 				<dc>
 					<ability type="string">charisma</ability>
 					<abilitymod type="number">5</abilitymod>
 					<item type="number">0</item>
 					<misc type="number">0</misc>
-					<prof type="number">22</prof>
+					<prof type="number">23</prof>
 					<proflevel type="string">master</proflevel>
-					<roll type="number">27</roll>
+					<roll type="number">28</roll>
 					<rolltempmod type="number">0</rolltempmod>
 					<tempmod type="number">0</tempmod>
-					<total type="number">37</total>
+					<total type="number">38</total>
 				</dc>
 				<label type="string">Bloodline</label>
 				<levels>
@@ -23503,18 +24562,18 @@
 				<availablelevel8 type="number">0</availablelevel8>
 				<availablelevel9 type="number">0</availablelevel9>
 				<castertype type="string">spontaneous</castertype>
-				<cl type="number">16</cl>
+				<cl type="number">17</cl>
 				<dc>
 					<ability type="string">charisma</ability>
 					<abilitymod type="number">5</abilitymod>
 					<item type="number">0</item>
 					<misc type="number">0</misc>
-					<prof type="number">22</prof>
+					<prof type="number">23</prof>
 					<proflevel type="string">master</proflevel>
-					<roll type="number">27</roll>
+					<roll type="number">28</roll>
 					<rolltempmod type="number">0</rolltempmod>
 					<tempmod type="number">0</tempmod>
-					<total type="number">37</total>
+					<total type="number">38</total>
 				</dc>
 				<label type="string">Halcyon Speaker</label>
 				<levels>
@@ -23798,7 +24857,7 @@
 										<type type="string">cast</type>
 									</id-00001>
 								</actions>
-								<cast type="number">1</cast>
+								<cast type="number">0</cast>
 								<casting type="string"></casting>
 								<critfailure type="string">As failure, except that you determine where the target moves during the Stride, though you can't move it into hazardous terrain or to a place it can't stand.</critfailure>
 								<dataversion type="number">1</dataversion>
@@ -23930,7 +24989,7 @@
 								<traits type="string">Auditory Concentrate Manipulate</traits>
 							</id-00006>
 						</spells>
-						<totalcast type="number">1</totalcast>
+						<totalcast type="number">0</totalcast>
 						<totalprepared type="number">0</totalprepared>
 					</level1>
 					<level10>
@@ -24661,17 +25720,17 @@
 		<wealth>
 			<copper type="number">2</copper>
 			<gold type="number">3</gold>
-			<platinum type="number">3756</platinum>
+			<platinum type="number">3839</platinum>
 			<silver type="number">4</silver>
 		</wealth>
 		<weaponlist>
 			<id-00001>
 				<ammo type="number">0</ammo>
-				<attack1 type="number">24</attack1>
+				<attack1 type="number">25</attack1>
 				<attack1modifier type="number">0</attack1modifier>
-				<attack2 type="number">20</attack2>
+				<attack2 type="number">21</attack2>
 				<attack2modifier type="number">1</attack2modifier>
-				<attack3 type="number">16</attack3>
+				<attack3 type="number">17</attack3>
 				<attack3modifier type="number">2</attack3modifier>
 				<attack4 type="number">4</attack4>
 				<attack4modifier type="number">0</attack4modifier>
@@ -24699,7 +25758,7 @@
 				<isidentified type="number">1</isidentified>
 				<maxammo type="number">0</maxammo>
 				<name type="string">Dagger</name>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<rangeincrement type="number">0</rangeincrement>
 				<shortcut type="windowreference">
@@ -24711,11 +25770,11 @@
 			</id-00001>
 			<id-00002>
 				<ammo type="number">0</ammo>
-				<attack1 type="number">24</attack1>
+				<attack1 type="number">25</attack1>
 				<attack1modifier type="number">0</attack1modifier>
-				<attack2 type="number">20</attack2>
+				<attack2 type="number">21</attack2>
 				<attack2modifier type="number">1</attack2modifier>
-				<attack3 type="number">16</attack3>
+				<attack3 type="number">17</attack3>
 				<attack3modifier type="number">2</attack3modifier>
 				<attack4 type="number">4</attack4>
 				<attack4modifier type="number">0</attack4modifier>
@@ -24742,7 +25801,7 @@
 				<isidentified type="number">1</isidentified>
 				<maxammo type="number">0</maxammo>
 				<name type="string">Dagger</name>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<rangeincrement type="number">10</rangeincrement>
 				<shortcut type="windowreference">
@@ -24754,11 +25813,11 @@
 			</id-00002>
 			<id-00003>
 				<ammo type="number">0</ammo>
-				<attack1 type="number">24</attack1>
+				<attack1 type="number">25</attack1>
 				<attack1modifier type="number">0</attack1modifier>
-				<attack2 type="number">19</attack2>
+				<attack2 type="number">20</attack2>
 				<attack2modifier type="number">0</attack2modifier>
-				<attack3 type="number">14</attack3>
+				<attack3 type="number">15</attack3>
 				<attack3modifier type="number">0</attack3modifier>
 				<attack4 type="number">4</attack4>
 				<attack4modifier type="number">0</attack4modifier>
@@ -24779,7 +25838,7 @@
 				<isidentified type="number">1</isidentified>
 				<maxammo type="number">0</maxammo>
 				<name type="string">Sling</name>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<rangeincrement type="number">50</rangeincrement>
 				<shortcut type="windowreference">
@@ -24791,11 +25850,11 @@
 			</id-00003>
 			<id-00004>
 				<ammo type="number">0</ammo>
-				<attack1 type="number">24</attack1>
+				<attack1 type="number">25</attack1>
 				<attack1modifier type="number">0</attack1modifier>
-				<attack2 type="number">20</attack2>
+				<attack2 type="number">21</attack2>
 				<attack2modifier type="number">1</attack2modifier>
-				<attack3 type="number">16</attack3>
+				<attack3 type="number">17</attack3>
 				<attack3modifier type="number">2</attack3modifier>
 				<attacks type="number">3</attacks>
 				<attackstat type="string">dexterity</attackstat>
@@ -24815,7 +25874,7 @@
 				<isidentified type="number">1</isidentified>
 				<maxammo type="number">0</maxammo>
 				<name type="string">Fist</name>
-				<prof type="number">20</prof>
+				<prof type="number">21</prof>
 				<proflevel type="string">expert</proflevel>
 				<rangeincrement type="number">0</rangeincrement>
 				<shortcut type="windowreference">
