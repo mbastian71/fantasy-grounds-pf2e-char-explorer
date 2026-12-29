@@ -19,7 +19,8 @@ Everything runs locally in your browser. Nothing is uploaded anywhere.
 - **Inline rules links.** Spell, feat, and item names are linked to their full rules
   text — hover or tap a dotted-underlined name to read the whole thing without leaving
   the sheet.
-- **Advanced search & filtering.** A global search box scans every tab at once, and
+- **Advanced search & filtering.** A global search box scans every tab at once,
+  Data Health included, and
   each tab (spells, feats, equipment, …) has its own filter bar with structured
   filters — by trait, save, rank, duration, gear type, and free text — so you can
   answer "which of my spells need a Reflex save?" in a couple of clicks.

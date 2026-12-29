@@ -178,7 +178,7 @@
     #content-area {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);   /* a wide table scrolls in its own box instead of widening the page */
     }
 
     /* rendered view */
@@ -5190,7 +5190,7 @@ function makeSearchBars() {
     const textIn = mkInput(
       isSpells ? 'Search name or effect… (e.g. "frightened")' : isFeats ? 'Filter feats…' :
       isGear   ? 'Filter items…'  : isSkills ? 'Filter skills…' :
-      isActs   ? 'Filter activities…' : 'Filter…'
+      isActs   ? 'Filter activities…' : titles.includes('data health') ? 'Filter findings…' : 'Filter…'
     );
     if (isSpells) textIn.style.width = '15rem';
     if (tabFilters[idx].text) textIn.value = tabFilters[idx].text;
@@ -5457,13 +5457,31 @@ function applyFilters() {
       if (anyFilter && anyInTable) openAncestors(tbl);
     });
 
+    // ── Data Health: findings are list items, not table rows ────────────────
+    // A match in the bold title above a list shows the whole list.
+    const health = [...panel.querySelectorAll('details.sec-h2')].find(d => d.querySelector('summary').textContent.trim().toLowerCase() === 'data health');
+    health?.querySelectorAll('ul').forEach(ul => {
+      const title = ul.previousElementSibling?.matches('p') && ul.previousElementSibling.querySelector('strong') ? ul.previousElementSibling : null;
+      let any = false;
+      for (const li of ul.children) {
+        const text = `${title?.textContent ?? ''} ${li.textContent}`.toLowerCase();
+        const ok = (!gq || text.includes(gq)) && (!tf.text || text.includes(tf.text));
+        li.style.display = ok ? '' : 'none';
+        if (ok) { any = true; totalVisible++; }
+      }
+      ul.style.display = any ? '' : 'none';
+      if (title) title.style.display = any ? '' : 'none';
+      if (anyFilter && any) openAncestors(ul);
+    });
+
     // ── Collapse empty section chrome under an active filter ────────────────
     // Roll table visibility up to the section level: a sub-section (sec-h3) or
     // section (sec-h2) with no surviving rows is hidden outright — heading and
     // all — instead of leaving an orphaned "Defenses"/"Weapons" header. With no
     // filter everything is restored (the Spells panel's active sub-tab, set
     // above, keeps ownership of its own sec-h3).
-    const hasVisibleRow = el => [...el.querySelectorAll('table tbody tr')].some(r => r.style.display !== 'none');
+    const hasVisibleRow = el => [...el.querySelectorAll('table tbody tr')].some(r => r.style.display !== 'none')
+      || !!health?.contains(el) && [...el.querySelectorAll('li')].some(li => li.style.display !== 'none');
     panel.querySelectorAll('details.sec-h3').forEach(det => {
       if (spellSubDets.includes(det) && !anyFilter) return;
       det.style.display = (!anyFilter || hasVisibleRow(det)) ? '' : 'none';
@@ -6218,7 +6236,10 @@ async function compareWithRules() {
 
   const more = rulesFold('Compared with the rules data: details', false);
   rulesList(more, 'Spell actions differ from the module: an older copy, or corrected on purpose', groups.spells.map(line));
-  rulesList(more, 'Prerequisites to read yourself', r.feats.unchecked.map(u => [u.feat, u.prerequisite]));
+  rulesList(more, 'Prerequisites to read yourself', r.feats.unchecked.filter(u => !u.gm_only).map(u => [u.feat, u.prerequisite]));
+  const asked = new Map();                       // one line per requirement, not per feat
+  for (const u of r.feats.unchecked.filter(u => u.gm_only)) asked.set(u.prerequisite, [...(asked.get(u.prerequisite) ?? []), u.feat]);
+  rulesList(more, 'Only your group knows', [...asked].map(([want, names]) => [want, `for ${names.join(', ')}`]));
   rulesList(more, 'Feats without a record: from another book, homebrew or spelled differently', (r.feats.unknown ?? []).map(f => ['', f]));
   rulesList(more, 'Corrected by Character Fixes, the module still has the mistake', groups.automation.filter(isCorrected).map(e => ['', e.name]));
   rulesList(more, 'Gear from before the Remaster', gear.map(line));
@@ -6229,6 +6250,7 @@ async function compareWithRules() {
   currentMd += `\n\n## Compared with the rules data\n` + main.filter(([, l]) => l.length)
     .map(([title, l]) => `\n**${title}**\n\n${l.map(([a, b]) => `- ${[a && `**${a}**`, b].filter(Boolean).join(': ')}`).join('\n')}\n`).join('') + (n ? '' : '\n✓ Nothing found.\n');
   document.getElementById('raw-pre').textContent = currentMd;
+  applyFilters();                                // a search may be on
 }
 
 // The "Rules" tab: search, and read a record.

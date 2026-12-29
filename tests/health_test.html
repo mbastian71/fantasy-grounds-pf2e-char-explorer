@@ -164,7 +164,7 @@ async function run() {
   const corrected = '[will master][EFFECT char SAVERESULT: +1 will, success]';
   const answers = {
     status: { app: 'pf2e-mcp', records: { foundry: 5 }, warning: '' },
-    check: { warning: '', feats: { findings: [{ feat: 'Fleet <b id="bad">', problem: 'needs: x', certain: false }], unchecked: [], unknown: ['Homemade'] },
+    check: { warning: '', feats: { findings: [{ feat: 'Fleet <b id="bad">', problem: 'needs: x', certain: false }], unchecked: [{ feat: 'Read Me', prerequisite: 'a cat', gm_only: false }, { feat: 'One', prerequisite: 'Guild member', gm_only: true }, { feat: 'Two', prerequisite: 'Guild member', gm_only: true }], unknown: ['Homemade'] },
       outdated: { groups: { ...nothing, automation: [{ kind: 'feat', name: 'Majestic Will', detail: `sheet: ${corrected} | module: old`, places: [] }], old: [{ kind: 'spell', name: 'Magic Missile', detail: 'renamed', places: ['Wizard rank 1'] }] }, both: [], elsewhere: {} } },
     search: { results: [{ name: 'Fireball', type: 'spell', level: 3, book: 'PC', remaster: true }] },
     rule: { changes: [], records: [{ name: 'Fireball', type: 'spell', level: 3, book: 'PC', traits: 'fire', remaster: true, text: 'Boom <img src=x>\nMore' }] } };
@@ -184,6 +184,22 @@ async function run() {
   ok('comparison shown', /Compared with the rules data \(2\)/.test(text()) && /Magic Missile: renamed \(Wizard rank 1\)/.test(text()), text().slice(-600));
   ok('a corrected value is no outdated copy', /Corrected by Character Fixes.*Majestic Will/s.test(text()) && !/Majestic Will: sheet/.test(text()));
   ok('unknown feats are listed', /Feats without a record.*Homemade/s.test(text()));
+  ok('what only the group knows is one line', /read yourself\s*Read Me: a cat/.test(text()) && /Only your group knows\s*Guild member: for One, Two/.test(text()), text().slice(-500));
+
+  // search in Data Health
+  const search = q => { const i = page.getElementById('search-global'); i.value = q; i.dispatchEvent(new w.Event('input')); };
+  const seen = () => [...page.querySelectorAll('#rendered li')].filter(li => { for (let e = li; e.id !== 'rendered'; e = e.parentElement) if (e.style.display === 'none') return false; return true; }).map(li => li.textContent);
+  const tab = name => [...page.querySelectorAll('.tab-btn')].find(b => b.textContent === name);
+  search('magic missile');
+  ok('the search finds findings', seen().length === 1 && /^Magic Missile/.test(seen()[0]) && tab('Data Health').style.display !== 'none', seen().join('|'));
+  search('before the remaster');
+  ok('...by the title of their group too', seen().length === 1, seen().join('|'));
+  search('guild member');
+  ok('...and opens folded groups', page.querySelector('#rendered li:not([style*="none"])') && [...page.querySelectorAll('#rendered li')].find(l => /Guild/.test(l.textContent)).closest('details').open);
+  search('zzz');
+  ok('no match hides the tab', !seen().length && tab('Data Health').style.display === 'none');
+  search('');
+  ok('everything is back without a search', [...page.querySelectorAll('#rendered li, #rendered ul')].every(e => e.style.display !== 'none') && tab('Data Health').style.display !== 'none');
   ok('the comparison is in the Markdown', /Compared with the rules data[^]*Magic Missile/.test(page.getElementById('raw-pre').textContent));
   ok('names are text, not markup', !page.getElementById('bad'));
   ok('the open character is sent', /^<character/.test(sent) && />Alice</.test(sent), sent.slice(0, 80));
