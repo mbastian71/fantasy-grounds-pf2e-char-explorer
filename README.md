@@ -38,6 +38,9 @@ Everything runs locally in your browser. Nothing is uploaded anywhere.
 
   These checks need no rules data. That also means they can't judge feats, prerequisites or
   choices per level; see the next point.
+- **Party overview** for GMs: load several characters and click **Party overview**. One line per
+  character with class, level, AC, HP and the number of findings; a number opens that character's
+  Data Health.
 - **With rules data (optional).** Opened through `pf2e-mcp-web`, a command of
   [pf2e-mcp](https://github.com/mbastian71/pf2e-mcp#without-an-ai), Data Health also compares the
   sheet with the rules: feats whose level or prerequisites don't fit, entries older than the
@@ -57,17 +60,18 @@ Everything runs locally in your browser. Nothing is uploaded anywhere.
 Open `char_explorer.html` and load a character one of these ways:
 
 - **Drag and drop** a Fantasy Grounds `.xml` export onto the page (several at once
-  is fine), or click **Browse file…**.
+  is fine, and so is one file with several characters), or click **Browse file…**.
 - **From an `exports/` folder** — put your exports in a folder named `exports/` next
   to the HTML file:
   - Served over http (e.g. `python -m http.server`, then open `http://localhost:8000/char_explorer.html`),
     the tool auto-discovers valid characters in `exports/` and opens the first one.
   - Through `pf2e-mcp-web /path/to/char_explorer.html`: the same, plus the rules data.
-  - Opened directly as a `file://` double-click, click **Load from exports folder…**
-    and pick the folder.
+  - Opened directly as a `file://` double-click, click **Select character XML files…**
+    and pick the files from the folder.
 
 To export from Fantasy Grounds: open the **Characters** list, right-click your
-character and choose **Export** (or use `/exportchar` in chat).
+character and choose **Export** (or use `/exportchar` in chat). For the whole party, `/exportchar` without
+a name writes all characters of the campaign into one file.
 
 > The `exports/` folder is git-ignored, so your character files stay local. The one exception is
 > `exports/Tevok.xml`, the sample character.

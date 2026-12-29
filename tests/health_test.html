@@ -168,7 +168,12 @@ async function run() {
       outdated: { groups: { ...nothing, automation: [{ kind: 'feat', name: 'Majestic Will', detail: `sheet: ${corrected} | module: old`, places: [] }], old: [{ kind: 'spell', name: 'Magic Missile', detail: 'renamed', places: ['Wizard rank 1'] }] }, both: [], elsewhere: {} } },
     search: { results: [{ name: 'Fireball', type: 'spell', level: 3, book: 'PC', remaster: true }] },
     rule: { changes: [], records: [{ name: 'Fireball', type: 'spell', level: 3, book: 'PC', traits: 'fire', remaster: true, text: 'Boom <img src=x>\nMore' }] } };
-  ok('an export is listed by the character\'s name', w.fgName('<root><character><actions><a><name type="string">Step</name></a></actions><name type="string">Alice</name></character></root>', 'x') === 'Alice');
+  const named = (...n) => `<root version="4.8">${n.map(x => `<character><actions><a><name type="string">Step</name></a></actions><name type="string">${x}</name></character>`).join('')}</root>`;
+  ok('an export is listed by the character\'s name', w.splitExport(named('Alice'), 'x.xml')[0].label === 'Alice');
+  const party = w.splitExport(named('Alice', 'Bob', 'Alice'), 'party.xml');
+  ok('a file with several characters is split', party.map(c => c.filename).join() === 'Alice (party).xml,Bob (party).xml,Alice (party 3).xml', party.map(c => c.filename).join());
+  ok('...each with its own data and the version', party.every(c => (c.xml.match(/<character>/g) ?? []).length === 1 && /version="4.8"/.test(c.xml)) && />Bob</.test(party[1].xml));
+  ok('no character, no entry', !w.splitExport('<root/>', 'x.xml').length && !w.splitExport('<root', 'x.xml').length && !w.splitExport('<!DOCTYPE a><root><character/></root>', 'x.xml').length);
   let sent = '';
   const real = w.fetch;
   w.fetch = async (url, o = {}) => { const k = String(url).match(/^api\/(\w+)/)?.[1]; if (k === 'check') sent = o.body; return k ? { ok: true, json: async () => answers[k] } : real(url, o); };
@@ -196,10 +201,30 @@ async function run() {
   await w.openRule('Fireball');
   await late;
   ok('a late answer does not replace a newer one', /Boom/.test(modal.textContent) && !/Late/.test(modal.textContent));
+
+  // party overview
+  const wrongAlice = alice(); wrongAlice.level = 6; wrongAlice.hp.total = 99;
+  const both = `<root>${el('character', wrongAlice)}${el('character', bob({ 1: [spell('A', 1)] })).replace('>Alice<', '>Bob<')}</root>`;
+  w.setExportChars([], false);           // whatever is in exports/ here
+  await w.processFiles([new w.File([both], 'party.xml')]);
+  const button = page.querySelector('#toolbar .btn-party');
+  ok('several characters: the overview is offered', !button.hidden && page.querySelectorAll('#exports-switcher option').length === 2);
+  const cells = () => [...page.querySelectorAll('#party-content tbody tr')].map(r => [...r.children].map(td => td.textContent));
+  await w.openParty();
+  const wrong = +page.getElementById('raw-pre').textContent.match(/Wrong: fix these \((\d+)\)/)?.[1];
+  ok('one line per character', cells().length === 2 && /^Alice/.test(cells()[0][0]) && /^Bob/.test(cells()[1][0]), JSON.stringify(cells()));
+  ok('the numbers are those of Data Health', wrong > 0 && cells()[0][5] === String(wrong), JSON.stringify(cells()));
+  ok('findings from the rules data', cells().every(r => r[8] === '1' && r[9] === '1'), JSON.stringify(cells()));
+  ok('different levels are mentioned', /same level/.test(page.getElementById('party-content').textContent));
+  page.querySelectorAll('#party-content tbody tr')[1].querySelectorAll('.rule-link')[1].click();
+  ok('a number opens Data Health', !page.getElementById('party-dialog').open && /^Bob/.test(page.getElementById('ch-name-label').textContent) && page.querySelector('.tab-btn.active').textContent === 'Data Health');
   w.fetch = async () => { throw new Error('gone'); };
   w.processXmlText(xml, 'Bob.xml');
   await wait(() => /failed/.test(text()));
   ok('a stopped program is reported', /failed: pf2e-mcp-web isn't running any more/.test(text()));
+  await w.openParty();
+  ok('...in the overview too', cells().every(r => r[8] === '?') && /failed: pf2e-mcp-web isn't running/.test(page.getElementById('party-content').textContent));
+  page.getElementById('party-dialog').close();
   w.fetch = real;
 
   ok('the whole sheet renders', /## Data Health/.test(w.render(doc.querySelector('character'))));

@@ -543,6 +543,22 @@
     .rules-form input { flex: 1 1 16rem; min-width: 0; }
     .rule-link { background: none; border: 0; padding: 0; font: inherit; color: #9fd0ee; text-decoration: underline; cursor: pointer; }
 
+    /* ── Party overview ── */
+    #party-dialog {
+      background: var(--elevated); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      padding: 1.6rem 1.8rem; margin: auto; max-width: 1000px; width: calc(100vw - 2rem); max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+    }
+    #party-dialog::backdrop { background: rgba(6,6,12,0.66); backdrop-filter: blur(4px); }
+    #party-dialog h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; margin-bottom: 0.8rem; }
+    #party-dialog p { color: var(--muted); font-size: 0.9rem; margin: 0.7rem 0; }
+    #party-dialog table { border-collapse: collapse; width: 100%; }
+    #party-dialog th, #party-dialog td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); text-align: right; vertical-align: baseline; }
+    #party-dialog th { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+    #party-dialog th:first-child, #party-dialog td:first-child, #party-dialog th:nth-child(2), #party-dialog td:nth-child(2) { text-align: left; }
+    #party-dialog td small { display: block; color: var(--faint); font-size: 0.75rem; overflow-wrap: anywhere; }
+    #party-dialog .none { color: var(--faint); }
+    #party-dialog .bad .rule-link { color: #ff9b9b; font-weight: 700; }
+
     /* ── Search bars ── */
     #sg-wrap { display: flex; align-items: center; }
     #search-global {
@@ -826,6 +842,9 @@
       .stat-card .sc-val { font-size: 1.15rem; }
       #rendered .tab-btn { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
       #upload-panel .wordmark { font-size: 3rem; }
+      #party-dialog { padding: 1.2rem 0.8rem; }
+      #party-dialog th, #party-dialog td { padding: 0.4rem 0.3rem; }
+      #party-dialog tr > :is(:nth-child(2), :nth-child(4), :nth-child(5)) { display: none; }   /* class, AC, HP */
     }
 
     /* Respect reduced-motion preferences */
@@ -859,8 +878,9 @@
        load from the server directory listing (http), or via the button below
        (file://). Hidden until at least one valid character is discovered. -->
   <div id="exports-panel" hidden>
-    <p class="exports-title">📁 Characters in <code>exports/</code></p>
-    <select id="exports-select" aria-label="Choose a character from the exports folder"></select>
+    <p class="exports-title">📁 Loaded characters</p>
+    <select id="exports-select" aria-label="Choose a character"></select>
+    <button class="btn btn-secondary btn-party" onclick="openParty()" hidden>Party overview</button>
   </div>
   <!-- file:// fallback: a plain multi-file picker (webkitdirectory hides the
        individual files, which confuses folder selection). Point it at your
@@ -878,7 +898,8 @@
   <div id="version-bar"></div>
   <div id="toolbar">
     <span class="filename" id="filename-label"></span>
-    <select id="exports-switcher" aria-label="Switch character from exports folder" hidden></select>
+    <select id="exports-switcher" aria-label="Switch character" hidden></select>
+    <button class="btn btn-secondary btn-party" onclick="openParty()" hidden>Party overview</button>
     <div id="char-switcher"></div>
     <span id="search-mode"><span id="search-mode-label">searching all tabs</span> <button onclick="clearGlobalSearch()">✕ clear</button></span>
     <button class="btn btn-secondary" id="btn-collapse" onclick="toggleAllSections()">Collapse all</button>
@@ -917,6 +938,13 @@
     <div id="gloss-modal-edit-area"></div>
     <button class="btn btn-secondary" id="gloss-modal-close">Close</button>
   </div>
+</dialog>
+
+<!-- ══ Party overview ════════════════════════════════════════════════════════ -->
+<dialog id="party-dialog" aria-labelledby="party-title">
+  <h2 id="party-title">Party overview</h2>
+  <div id="party-content"></div>
+  <button class="btn btn-secondary" onclick="partyDialog.close()">Close</button>
 </dialog>
 
 <!-- ══ Automation editor dialog ══════════════════════════════════════════════ -->
@@ -6148,6 +6176,21 @@ function isCorrected(e) {
     flat(e.detail).startsWith(`sheet: ${flat(f.automation.at(-1))} | `));
 }
 
+// The answer of api/check as [[title, [[name, text]]]]. The first group is the feats, the rest is about versions.
+const ruleLine = e => [e.name, e.detail + (e.places.length ? ` (${e.places.join(', ')})` : '')];
+function ruleFindings(r) {
+  const { groups, both } = r.outdated;
+  return [
+    ['Feats that don\'t fit', r.feats.findings.map(f => [f.feat, f.problem + (f.certain ? '' : '. Is there a rule that allows it?')])],
+    ['Not as in the current module', [...groups.automation.filter(e => !isCorrected(e)).map(ruleLine), ...groups.actions.map(e => [e.name, 'no rolls or effects to click, the module has some'])]],
+    ['From before the Remaster', groups.old.filter(e => e.kind !== 'item').map(ruleLine)],
+    ['Possibly an older version', groups.check.map(ruleLine)],
+    ['Old and new version both on the sheet', both.map(b => ['', b])],
+  ];
+}
+
+const checkWithRules = char => askRules('check', { method: 'POST', body: new XMLSerializer().serializeToString(char) });
+
 // Adds "Compared with the rules data" to Data Health, and to the Markdown.
 async function compareWithRules() {
   const run = ++rulesRun, sec = h2Section('data health');
@@ -6157,22 +6200,14 @@ async function compareWithRules() {
   if (hints) hints.before(busy); else sec.append(busy);
   let r;
   try {
-    r = await askRules('check', { method: 'POST', body: new XMLSerializer().serializeToString(currentChar) });
+    r = await checkWithRules(currentChar);
   } catch (e) {
     if (run === rulesRun) busy.textContent = `The comparison with the rules data failed: ${e.message}`;
     return;
   }
   if (run !== rulesRun) return;
-  const { groups, both, elsewhere } = r.outdated;
-  const line = e => [e.name, e.detail + (e.places.length ? ` (${e.places.join(', ')})` : '')];
-  const gear = groups.old.filter(e => e.kind === 'item'), old = groups.old.filter(e => e.kind !== 'item');
-  const main = [
-    ['Feats that don\'t fit', r.feats.findings.map(f => [f.feat, f.problem + (f.certain ? '' : '. Is there a rule that allows it?')])],
-    ['Not as in the current module', [...groups.automation.filter(e => !isCorrected(e)).map(line), ...groups.actions.map(e => [e.name, 'no rolls or effects to click, the module has some'])]],
-    ['From before the Remaster', old.map(line)],
-    ['Possibly an older version', groups.check.map(line)],
-    ['Old and new version both on the sheet', both.map(b => ['', b])],
-  ];
+  const { groups, elsewhere } = r.outdated;
+  const line = ruleLine, gear = groups.old.filter(e => e.kind === 'item'), main = ruleFindings(r);
   const n = main.reduce((a, [, l]) => a + l.length, 0);
   const det = rulesFold(`Compared with the rules data (${n})`, true);
   if (r.warning) det.append(make('p', r.warning));
@@ -6753,8 +6788,6 @@ function clearGlobalSearch() {
 }
 
 // ── file input events ──────────────────────────────────────────────────────
-// Multiple files: the first is displayed, the rest are parked in "recent
-// characters" so a GM can drop the whole party at once and flip between them.
 async function takeLibraryFiles(files) {
   const all = [...files];
   for (const f of all.filter(x => /spell_library\.json$/i.test(x.name))) {
@@ -6764,19 +6797,19 @@ async function takeLibraryFiles(files) {
   return all.filter(x => !/spell_library\.json$/i.test(x.name));
 }
 
+// Several characters at once, in one file or in several: the first is displayed, all are in the
+// picker and the party overview, and the last few stay in "recent characters".
 async function processFiles(files) {
   const list = await takeLibraryFiles(files);
   if (!list.length) return;
-  for (const extra of list.slice(1)) {
-    const reader = new FileReader();
-    reader.onload = e => {
-      const xml = String(e.target.result);
-      const m = xml.match(/<name\s+type="string">([^<]+)<\/name>/);
-      saveRecent(m ? m[1] : extra.name.replace(/\.[^.]+$/, ''), extra.name, xml);
-    };
-    reader.readAsText(extra);
-  }
-  processFile(list[0]);
+  const { chars, bad } = await readCharacters(list);
+  if (list.length === 1 && chars.length < 2) { processFile(list[0]); return; }   // it says what is wrong with a bad file
+  if (bad.length) alert(`Not a Fantasy Grounds character: ${bad.join(', ')}`);
+  if (!chars.length) return;
+  for (const c of chars.slice(1)) saveRecent(c.label, c.filename, c.xml);
+  const names = new Set(chars.map(c => c.filename));
+  setExportChars([...exportChars.filter(c => !names.has(c.filename)), ...chars], false);
+  loadExportChar(exportChars.indexOf(chars[0]));
 }
 
 document.getElementById('file-input').addEventListener('change', e => {
@@ -6822,17 +6855,34 @@ renderRecentPills();
 // rather than in localStorage (which saveRecent() uses for its 5-slot cache).
 let exportChars = [];   // [{ label, filename, xml }]
 
-function isValidFgXml(text) {
-  if (/<!DOCTYPE|<!ENTITY/i.test(text.slice(0, 65536))) return false;   // same guard as processXmlText
+// The characters in an export: [{ label, filename, xml }], empty if it isn't one. /exportchar without
+// a name writes all characters into one file; each then gets a document of its own.
+function splitExport(text, filename) {
+  if (/<!DOCTYPE|<!ENTITY/i.test(text.slice(0, 65536))) return [];   // same guard as processXmlText
   const root = new DOMParser().parseFromString(text, 'application/xml').documentElement;
-  if (!root || root.tagName === 'parsererror' || root.querySelector('parsererror')) return false;
-  return !!root.querySelector('character');
+  if (!root || root.tagName === 'parsererror' || root.querySelector('parsererror')) return [];
+  const base = filename.replace(/\.[^.]+$/, '');
+  const all  = [...root.children].filter(c => c.tagName === 'character');
+  if (all.length < 2) {
+    const c = root.querySelector('character');
+    // The character's own name, not the first <name> in the file: that belongs to an activity.
+    return c ? [{ label: txt(c, 'name') || base, filename, xml: text }] : [];
+  }
+  return all.map((c, i) => {
+    const own = root.cloneNode(false), label = txt(c, 'name') || `${base} ${i + 1}`;
+    own.append(c.cloneNode(true));
+    const twin = all.slice(0, i).some(o => txt(o, 'name') === txt(c, 'name'));
+    return { label, filename: `${label} (${base}${twin ? ` ${i + 1}` : ''}).xml`, xml: new XMLSerializer().serializeToString(own) };
+  });
 }
 
-function fgName(text, fallback) {
-  // The character's own name, not the first <name> in the file: that belongs to an activity.
-  const c = new DOMParser().parseFromString(text, 'application/xml').querySelector('character');
-  return (c && txt(c, 'name')) || fallback;
+async function readCharacters(files) {
+  const chars = [], bad = [];
+  for (const f of files) {
+    const found = splitExport(await f.text(), f.name);
+    if (found.length) chars.push(...found); else bad.push(f.name);
+  }
+  return { chars, bad };
 }
 
 function renderExportsUI() {
@@ -6840,10 +6890,11 @@ function renderExportsUI() {
   const sel   = document.getElementById('exports-select');
   const sw    = document.getElementById('exports-switcher');
   const opts  = exportChars
-    .map((c, i) => `<option value="${i}">${escHtml(c.label)}</option>`).join('');
+    .map((c, i) => `<option value="${i}">${escHtml(c.label + (exportChars.some(o => o !== c && o.label === c.label) ? ` · ${c.filename}` : ''))}</option>`).join('');
   const has = exportChars.length > 0;
   panel.hidden = !has;
   sw.hidden    = !has;
+  document.querySelectorAll('.btn-party').forEach(b => { b.hidden = exportChars.length < 2; });
   sel.innerHTML = opts;
   sw.innerHTML  = opts;
   const idx = exportChars.findIndex(c => c.filename === currentLoadedFile);
@@ -6862,6 +6913,85 @@ function setExportChars(chars, autoload) {
   if (autoload && exportChars.length) loadExportChar(0);
 }
 
+// ══ Party overview ═══════════════════════════════════════════════════════════
+// One line per loaded character with the number of findings; a number opens that character's Data Health.
+const partyDialog = document.getElementById('party-dialog');
+let partyRun = 0;      // closing the window, or opening it again, stops a run
+
+function healthOf(char) {
+  return runConsistencyChecks(char, parseSkills(char), parseEffects(char), parseAbilities(char),
+    parseInventory(char, parseBloodlineSkills(char)), parseSpellsets(char));
+}
+
+function openHealth(c) {
+  partyDialog.close();
+  loadExportChar(exportChars.indexOf(c));
+  [...document.querySelectorAll('#rendered .tab-btn')].find(b => b.textContent === 'Data Health')?.click();
+}
+
+async function openParty() {
+  const run = ++partyRun, chars = [...exportChars], content = document.getElementById('party-content');
+  const wrap = make('div', '', 'tbl-wrap'), table = make('table'), head = make('tr'), body = make('tbody'), notes = make('div');
+  const COLS = [['Character'], ['Class'], ['Level'], ['AC'], ['HP'], ['Wrong', 'Certain mistakes on the sheet'], ['Check', 'Please check'],
+    ['Module', 'Known mistakes in the Fantasy Grounds modules'],
+    ...(RULES ? [['Feats', 'Feats whose level or prerequisites don\'t fit'], ['Version', 'Entries that differ from the current module or are from before the Remaster']] : [])];
+  for (const [t, title] of COLS) { const th = make('th', t); th.scope = 'col'; if (title) th.title = title; head.append(th); }
+  const thead = make('thead');
+  thead.append(head); table.append(thead, body); wrap.append(table);
+  content.replaceChildren(wrap, notes);
+  if (!partyDialog.open) partyDialog.showModal();
+
+  const link = (c, text, open) => {
+    const b = make('button', text, 'rule-link');
+    b.type = 'button';
+    b.addEventListener('click', () => open(c));
+    return b;
+  };
+  const count = (td, c, n, bad) => {
+    td.className = n ? (bad ? 'bad' : '') : 'none';
+    td.replaceChildren(n ? link(c, String(n), openHealth) : '0');
+  };
+  const rows = [], levels = [];
+  for (const c of chars) {
+    await new Promise(r => setTimeout(r));       // a big file takes a moment: let the lines appear one by one
+    if (run !== partyRun) return;
+    const tr = make('tr'), cells = COLS.map(() => make('td', '…'));
+    tr.append(...cells); body.append(tr);
+    cells[0].replaceChildren(link(c, c.label, x => { partyDialog.close(); loadExportChar(exportChars.indexOf(x)); }), make('small', c.filename));
+    try {
+      const char = new DOMParser().parseFromString(c.xml, 'application/xml').querySelector('character');
+      const basic = parseBasic(char), def = parseDefenses(char), health = healthOf(char);
+      const n = level => health.filter(h => h.level === level).reduce((a, h) => a + h.issues.length, 0);
+      [basic.class || '—', String(basic.level || '—'), String(def.ac || '—'), String(def.hp_total || '—')].forEach((v, i) => { cells[i + 1].textContent = v; });
+      count(cells[5], c, n('wrong'), true); count(cells[6], c, n('check')); count(cells[7], c, n('known'));
+      levels.push(basic.level);
+      if (RULES) rows.push([c, char, cells]);
+    } catch (e) {
+      cells.slice(1).forEach(td => { td.textContent = '—'; });
+      cells[0].append(make('small', `Could not be checked: ${e.message}`));
+    }
+  }
+  if (new Set(levels).size > 1) notes.append(make('p', 'Not everyone is on the same level. Is one of the exports old?'));
+  notes.append(make('p', 'Click a number to see the findings. "Wrong" is certain from the sheet, "Check" may have a good reason, "Module" is a mistake in the Fantasy Grounds modules and not the player\'s.'
+    + (RULES ? ' "Feats" are feats that don\'t seem to fit, "Version" is anything that differs from the current module.' : '')));
+  let failed = '';
+  for (const [c, char, cells] of rows) {
+    try {
+      const [feats, ...versions] = ruleFindings(await checkWithRules(char));
+      if (run !== partyRun) return;
+      count(cells[8], c, feats[1].length); count(cells[9], c, versions.reduce((a, [, l]) => a + l.length, 0));
+    } catch (e) {
+      if (run !== partyRun) return;
+      cells[8].textContent = cells[9].textContent = '?';
+      failed = e.message;
+    }
+  }
+  if (failed) notes.prepend(make('p', `The comparison with the rules data failed: ${failed}`));
+}
+
+partyDialog.addEventListener('close', () => { partyRun++; });
+partyDialog.addEventListener('click', e => { if (e.target === partyDialog) partyDialog.close(); });   // outside the window
+
 // Mode 1 — server directory listing.
 async function discoverExports() {
   let html;
@@ -6879,7 +7009,7 @@ async function discoverExports() {
   for (const name of names) {
     try {
       const t = await (await fetch('exports/' + encodeURIComponent(name), { cache: 'no-store' })).text();
-      if (isValidFgXml(t)) chars.push({ label: fgName(t, name.replace(/\.[^.]+$/, '')), filename: name, xml: t });
+      chars.push(...splitExport(t, name));
     } catch {}
   }
   if (!chars.length) return false;
@@ -6890,12 +7020,7 @@ async function discoverExports() {
 // Mode 2 — user-picked files (works over file://). Select the .xml files from
 // your exports folder; a whole party at once is fine.
 async function loadFolder(fileList) {
-  const files = (await takeLibraryFiles(fileList)).filter(f => /\.xml$/i.test(f.name));
-  const chars = [];
-  for (const f of files) {
-    const t = await f.text();
-    if (isValidFgXml(t)) chars.push({ label: fgName(t, f.name.replace(/\.[^.]+$/, '')), filename: f.name, xml: t });
-  }
+  const { chars } = await readCharacters((await takeLibraryFiles(fileList)).filter(f => /\.xml$/i.test(f.name)));
   if (!chars.length) { alert('No valid Fantasy Grounds character XML found in the selected files.'); return; }
   setExportChars(chars, true);
 }
