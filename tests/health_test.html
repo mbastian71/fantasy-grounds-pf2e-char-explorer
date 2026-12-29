@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Data Health tests</title>
+<!-- Runs the checks of char_explorer.html on invented characters. Start: python3 tests/run.py -->
+<pre id="out">running</pre>
+<iframe id="app" src="../char_explorer.html" style="display:none"></iframe>
+<script>
+const lines = []; let failed = 0, count = 0;
+const el = (tag, v) => Array.isArray(v) ? `<${tag}>${v.map((x, i) => el(`id-${String(i + 1).padStart(5, '0')}`, x)).join('')}</${tag}>`
+  : v && typeof v === 'object' ? `<${tag}>${Object.entries(v).map(([k, x]) => el(k, x)).join('')}</${tag}>`
+  : `<${tag}>${String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</${tag}>`;
+
+// Alice: a correct level 5 wizard. Each test changes one thing.
+const alice = () => ({
+  name: 'Alice', level: 5, classes: [{ name: 'Wizard', level: 5 }],
+  abilities: Object.fromEntries([['strength', 0], ['dexterity', 3], ['constitution', 2], ['intelligence', 4], ['wisdom', 1], ['charisma', 0]]
+    .map(([a, b]) => [a, { score: 10 + 2 * b, bonus: b, chargen: 10 + 2 * b }])),
+  hp: { total: 48, ancestry: 8, classperlevel: 6, miscperlevel: 0 },
+  ac: { sources: { prof: 7, proflevel: 'trained', armor: 0 }, totals: { general: 20 } },
+  saves: { fortitude: { base: 9, proflevel: 'expert', misc: 0, total: 11 }, reflex: { base: 9, proflevel: 'expert', misc: 0, total: 12 },
+           will: { base: 9, proflevel: 'expert', misc: 0, total: 10 } },
+  encumbrance: { load: 0, nopenalty: 5 },
+  skilllist: [
+    { label: 'Arcana', proflevel: 'expert', prof: 9, stat: 4, statname: 'intelligence', misc: 0, total: 13 },
+    { label: 'Stealth', proflevel: 'trained', prof: 7, stat: 3, statname: 'dexterity', misc: 0, total: 10 },
+    { label: 'Medicine', proflevel: 'untrained', prof: 0, stat: 1, statname: 'wisdom', misc: 0, total: 1 }],
+  featlist: [], inventorylist: [], effects: [], languagelist: [{ name: 'Common' }], sp: { total: 1 },
+  weaponlist: [{ name: 'Dagger', type: 0, attackstat: 'dexterity', prof: 7, proflevel: 'trained', bonus: 0, attack1: 10 }],
+  spellset: [
+    { label: 'Wizard Spellcasting', castertype: '', tradition: 'arcane', availablelevel1: 2,
+      dc: { ability: 'intelligence', abilitymod: 4, prof: 7, proflevel: 'trained', total: 21 },
+      levels: { level1: { level: 1, spells: [spell('Force Barrage', 1, { prepared: 1 }), spell('Grease', 1, { prepared: 1 })] } } },
+    { label: 'Focus Spells', castertype: 'points', tradition: 'arcane',
+      dc: { ability: 'intelligence', abilitymod: 4, prof: 7, proflevel: 'trained', total: 21 },
+      levels: { level1: { level: 1, spells: [spell('Force Bolt', 1, { spelltype: 'FOCUS' })] } } }],
+});
+const spell = (name, level, more = {}) => ({ name, level, traditions: 'arcane, occult', traits: 'Concentrate', actions: [{ type: 'cast' }], ...more });
+const item = (name, text, more = {}) => ({ name, bulk: '-', count: 1, carried: 2, traits: 'Invested, Magical', description: { p: text }, ...more });
+const robe = more => item('Robe', 'You gain a +1 item bonus to Arcana checks.', more);
+const arcana = (c, misc) => { c.skilllist[0].misc = misc; c.skilllist[0].total = 13 + misc; };
+
+// Bob: a level 5 sorcerer with three ranks.
+const bob = rows => {
+  const c = alice();
+  c.classes = [{ name: 'Sorcerer', level: 5 }];
+  c.spellset = [{ label: 'Sorcerer', castertype: 'spontaneous', tradition: 'arcane', availablelevel1: 4, availablelevel2: 4, availablelevel3: 3,
+    dc: { ability: 'charisma', abilitymod: 0, prof: 7, proflevel: 'trained', total: 17 },
+    levels: Object.fromEntries(Object.entries(rows).map(([r, s]) => [`level${r}`, { level: r, spells: s }])) }];
+  c.sp = { total: 0 };
+  return c;
+};
+
+async function run() {
+  const w = document.getElementById('app').contentWindow;
+  const health = c => {
+    const n = new w.DOMParser().parseFromString(`<root>${el('character', c)}</root>`, 'application/xml').querySelector('character');
+    if (!n) throw new Error('test character is not valid XML');
+    const r = w.runConsistencyChecks(n, w.parseSkills(n), w.parseEffects(n), w.parseAbilities(n), w.parseInventory(n, []), w.parseSpellsets(n));
+    return { n, all: r, of: level => r.filter(x => x.level === level).flatMap(x => x.issues).join('\n') };
+  };
+  const ok = (what, cond, shown = '') => { count++; if (!cond) { failed++; lines.push(`FAIL ${what}\n     ${shown}`); } };
+  const has = (what, c, level, re) => { const t = health(c).of(level); ok(what, re.test(t), t || '(nothing)'); };
+  const hasnt = (what, c, re) => { const h = health(c), t = ['wrong', 'check', 'known', 'hint'].map(h.of).join('\n'); ok(what, !re.test(t), t); };
+  const change = fn => { const c = alice(); fn(c); return c; };
+
+  const clean = health(alice());
+  ok('a correct sheet has no findings', !clean.all.length, JSON.stringify(clean.all));
+
+  // numbers
+  has('AC', change(c => c.ac.totals.general = 21), 'wrong', /AC\*\* is 21.*20/);
+  hasnt('AC with a Dex cap', change(c => { c.encumbrance.armormaxstatbonusactive = 1; c.encumbrance.armormaxstatbonus = 1; c.ac.totals.general = 18; }), /AC/);
+  has('save', change(c => c.saves.will.total = 12), 'wrong', /Will\*\* is 12/);
+  has('attack', change(c => c.weaponlist[0].attack1 = 12), 'wrong', /Attack with Dagger\*\* is 12/);
+  has('HP', change(c => c.hp.total = 50), 'wrong', /HP total/);
+  hasnt('HP with a typed-in bonus', change(c => { c.hp.total = 50; c.hp.miscmod = 2; }), /HP/);
+  has('proficiency not raised with the level', change(c => { c.skilllist[1].prof = 6; c.skilllist[1].total = 9; }), 'wrong', /Stealth.*\+6.*\+7/);
+  has('rank too high for the level', change(c => { c.skilllist[1].proflevel = 'master'; c.skilllist[1].prof = 11; c.skilllist[1].total = 14; }), 'check', /master, which is possible from level 7/);
+
+  hasnt('expert Perception at level 1', (() => { const c = alice(); c.level = 1; c.skilllist = [{ label: 'Perception', proflevel: 'expert', prof: 5, stat: 1, statname: 'wisdom', misc: 0, total: 6 }]; return c; })(), /possible from level/);
+
+  // Misc and effects
+  const boots = item('Boots', 'You gain a +1 item bonus to Arcana checks to Identify Magic.');
+  hasnt('a bonus for one use only is not missing', change(c => c.inventorylist = [boots]), /isn't on the sheet/);
+  has('and typed in, it is told', change(c => { c.inventorylist = [boots]; arcana(c, 1); }), 'hint', /'Boots', which gives it only to Identify Magic/);
+  const eff = (name, label, more = {}) => ({ name, label, isactive: 1, ...more });
+  has('bonus typed in, matches a worn item', change(c => { c.inventorylist = [robe()]; arcana(c, 1); }), 'hint', /Arcana \+1 \(Robe\)/);
+  hasnt('...and no automation is offered for it', change(c => { c.inventorylist = [robe()]; arcana(c, 1); }), /EFFECT equip/);
+  has('typed in and as an effect', change(c => { c.inventorylist = [robe()]; c.effects = [eff('Robe', 'SKILL: +1 item, arcana')]; arcana(c, 1); }), 'wrong', /Arcana.*effect gives an item bonus too/);
+  has('effect in the other word order', change(c => { c.inventorylist = [robe()]; c.effects = [eff('Hat', 'Hat; SKILL: 1 item, stealth, arcana')]; arcana(c, 1); }), 'wrong', /Arcana.*'Hat'/);
+  has('two item bonuses added up', change(c => { c.inventorylist = [robe(), { ...robe(), name: 'Hat' }]; arcana(c, 2); }), 'wrong', /adds up/);
+  has('unexplained Misc', change(c => arcana(c, 3)), 'check', /Arcana.*no worn item explains/);
+  has('worn item without its bonus', change(c => c.inventorylist = [robe()]), 'check', /Robe.*\+1 to Arcana isn't on the sheet/);
+  hasnt('carried item without its bonus', change(c => c.inventorylist = [robe({ carried: 1 })]), /isn't on the sheet/);
+  hasnt('text that is no skill', change(c => c.inventorylist = [item('Potion', 'You gain a +2 item bonus to saving throws against diseases.')]), /isn't on the sheet|SKILL/);
+  has('automation without its effect', change(c => c.inventorylist = [robe({ automation: '[EFFECT equip SKILL: +1 item, arcana]' })]), 'check', /Take it off and put it on/);
+  has('Recall Knowledge adds up', change(c => { c.inventorylist = [robe()]; c.effects = [eff('Crown', 'SKILL: +1 item, recall knowledge')]; arcana(c, 1); }), 'check', /Recall Knowledge/);
+  const improv = (level, misc) => change(c => { c.level = level; c.featlist = [{ name: 'Untrained Improvisation' }]; c.skilllist = [{ ...c.skilllist[2], misc, total: 1 + misc }]; });
+  has('Untrained Improvisation out of date', improv(5, 3), 'wrong', /Untrained Improvisation.*\+4 at level 5.*\+3 for Medicine/);
+  hasnt('Untrained Improvisation at 5', improv(5, 4), /Improvisation/);
+  hasnt('Untrained Improvisation at 3', improv(3, 1), /Improvisation/);
+  hasnt('Untrained Improvisation at 7', improv(7, 7), /Improvisation/);
+  has('same effect twice', change(c => c.effects = [eff('Fire', 'RESIST: 5 fire'), eff('Fire', 'RESIST: 5 fire')]), 'check', /'Fire' is on the character twice/);
+  has('FASTHEAL', change(c => c.featlist = [{ name: 'Regrowth', automation: '[EFFECT char FASTHEAL: 2]' }]), 'wrong', /Regrowth.*FHEAL/);
+  has('SKILL: perception', change(c => c.featlist = [{ name: 'Sharp Eyes', automation: '[EFFECT char SKILL: +1 perception, status]' }]), 'wrong', /Sharp Eyes.*PERC: \+1 status/);
+
+  // gear
+  const load = n => Array.from({ length: n }, (_, i) => item(`Rock ${i}`, '', { bulk: '1', carried: 1, traits: '' }));
+  has('Bulk over the limit, with a bag', change(c => { c.inventorylist = [...load(6), item('Spacious Pouch', '', { bulk: '-', carried: 1 })]; c.encumbrance.load = 6; }), 'check', /\*\*6 Bulk\*\*.*above 5.*Spacious Pouch/);
+  hasnt('Bulk at the limit, 9 light items', change(c => { c.inventorylist = [...load(5), item('Darts', '', { bulk: 'L', count: 9, carried: 1 })]; c.encumbrance.load = 5.9; }), /Bulk/);
+  hasnt('Hefty Hauler', change(c => { c.inventorylist = load(7); c.featlist = [{ name: 'Hefty Hauler' }]; c.encumbrance.load = 7; }), /Bulk/);
+  const many = n => Array.from({ length: n }, (_, i) => item(`Ring ${i}`, ''));
+  has('11 invested items', change(c => c.inventorylist = many(11)), 'wrong', /11 invested.*only 10/);
+  hasnt('11 invested with Incredible Investiture', change(c => { c.inventorylist = many(11); c.featlist = [{ name: 'Incredible Investiture' }]; }), /invested/);
+  has('two hats', change(c => c.inventorylist = [item('Hat A', '', { methodofuse: 'worn headwear' }), item('Hat B', '', { methodofuse: 'worn headwear' })]), 'wrong', /'Hat A', 'Hat B'/);
+  hasnt('two plain worn items', change(c => c.inventorylist = [item('Ring A', '', { methodofuse: 'worn' }), item('Ring B', '', { methodofuse: 'worn' })]), /Only one/);
+
+  // spells
+  const wiz = c => c.spellset[0].levels.level1.spells;
+  has('too many prepared', change(c => wiz(c).push(spell('Runic Weapon', 1, { prepared: 1 }))), 'wrong', /3 spells prepared at rank 1, but only 2/);
+  has('empty slot', change(c => wiz(c)[1].prepared = 0), 'hint', /only 1 of 2 slots/);
+  has('rank below its own', change(c => wiz(c)[1] = spell('Fireball', 3, { prepared: 1 })), 'wrong', /'Fireball' is a rank 3 spell/);
+  has('listed twice', change(c => wiz(c).push(spell('Grease', 1))), 'check', /'Grease' is listed 2×/);
+  has('focus pool too small', change(c => c.sp.total = 0), 'wrong', /\*\*0\*\* points, but 1 focus spell gives 1/);
+  has('focus pool larger', change(c => c.sp.total = 3), 'check', /\*\*3\*\* points, but 1 focus spell gives 1/);
+  hasnt('a psychic starts with two points', change(c => { c.sp.total = 3; c.classes = [{ name: 'Psychic', level: 5 }]; }), /focus pool/);
+  has('expert feat, trained DC', change(c => c.featlist = [{ name: 'Expert Wizard Spellcasting' }]), 'wrong', /Wizard Spellcasting.*makes it expert/);
+  has('old damage type', change(c => wiz(c)[0].actions = [{ type: 'damage', damagelist: [{ dice: '1d6', type: 'negative' }] }]), 'check', /"void": Force Barrage/);
+  has('language twice', change(c => c.languagelist.push({ name: 'common' })), 'check', /Languages listed twice: Common/);
+  has('feat twice', change(c => c.featlist = [{ name: 'Fleet' }, { name: 'Fleet' }]), 'check', /Feats listed twice: Fleet/);
+  hasnt('repeatable feat twice', change(c => c.featlist = [{ name: 'Additional Lore' }, { name: 'Additional Lore' }]), /Feats listed twice/);
+
+  // signatures
+  const S = (n, l, tick, more = {}) => spell(n, l, { hc_signature: tick, ...more });
+  const ticked = () => ({ 1: [S('A', 1, 1), S('B', 1, 0)], 2: [S('C', 2, 1), S('D', 2, 0)], 3: [S('E', 3, 1), S('F', 3, 0)] });
+  hasnt('Heightened Cast ticks', bob(ticked()), /signature|spells known/);
+  { const r = ticked(); r[2][0].hc_signature = 0; has('a rank without a tick', bob(r), 'check', /no signature spell ticked at rank 2/); }
+  { const r = ticked(); r[2][1].hc_signature = 1; has('two ticks at one rank', bob(r), 'check', /2 signature spells ticked at rank 2/); }
+  { const r = ticked(); r[3].push(S('A', 1, 0, { hc_copy: 1 })); hasnt("the extension's own copies", bob(r), /signature|spells known|listed/); }
+  hasnt('numbered copies', bob({ 1: [spell('A Rank 1 (S1)', 1), spell('B', 1)], 2: [spell('A Rank 2 (S1)', 1), spell('C (S2)', 2), spell('D', 2)], 3: [spell('A Rank 3 (S1)', 1), spell('E (S3)', 3), spell('F', 3)] }), /signature|spells known/);
+
+  // known mistakes: only while the wrong value is there
+  const fix = [{ name: 'Test Bolt', lines: [{ list: 'damagelist', old: { dice: '3d6', dicestat: '', dicemod: 0, bonus: 0, stat: '', statmult: 1, type: 'fire' } }], minrank: 1, note: 'x' },
+               { name: 'Test Veil', duration: { old: [10, 'minute'], new: [1, 'hour'] }, minrank: 2 }];
+  const found = (name, rank, actions) => {
+    const c = alice(); c.spellset[0].levels = { [`level${rank}`]: { level: rank, spells: [spell(name, 1, { actions })] } };
+    return w.findKnownMistakes(health(c).n, fix).length;
+  };
+  const dmg = (dice, more = {}) => [{ type: 'damage', damagelist: [{ dice, type: 'fire', ...more }] }];
+  ok('known mistake', found('*(S) (B) Test Bolt (Rank 3)', 1, dmg('d6,d6,d6')) === 1);
+  ok('already corrected', found('Test Bolt', 1, dmg('1d6', { dicestat: 'sl' })) === 0);
+  ok('wrong duration', found('Test Veil', 2, [{ type: 'effect', durmod: 10, durunit: 'minute' }]) === 1);
+  ok('same duration at a rank where it is right', found('Test Veil', 1, [{ type: 'effect', durmod: 10, durunit: 'minute' }]) === 0);
+  has('built-in list', change(c => c.featlist = [{ name: 'Bon Mot', actions: [{ type: 'effect', label: 'SKILL: -2 perception, status' }] }]), 'known', /Bon Mot.*PERC/);
+  hasnt('...reported once, not twice', change(c => c.featlist = [{ name: 'Bon Mot', actions: [{ type: 'effect', label: 'SKILL: -2 perception, status' }] }]), /never reaches/);
+
+  // the page itself
+  const doc = new w.DOMParser().parseFromString(`<root>${el('character', bob({ 1: [spell('A', 1)] }))}</root>`, 'application/xml');
+  // with the rules data behind the page (faked here)
+  const wait = async cond => { for (let i = 0; i < 100 && !cond(); i++) await new Promise(r => setTimeout(r, 20)); };
+  const xml = new XMLSerializer().serializeToString(doc), page = w.document;
+  w.processXmlText(xml, 'Bob.xml');
+  ok('without rules data: no lookup, no comparison', !/Rules Lookup|rules data/.test(page.getElementById('rendered').textContent));
+  const nothing = { automation: [], actions: [], spells: [], old: [], check: [], kept: [] };
+  const corrected = '[will master][EFFECT char SAVERESULT: +1 will, success]';
+  const answers = {
+    status: { app: 'pf2e-mcp', records: { foundry: 5 }, warning: '' },
+    check: { warning: '', feats: { findings: [{ feat: 'Fleet <b id="bad">', problem: 'needs: x', certain: false }], unchecked: [], unknown: ['Homemade'] },
+      outdated: { groups: { ...nothing, automation: [{ kind: 'feat', name: 'Majestic Will', detail: `sheet: ${corrected} | module: old`, places: [] }], old: [{ kind: 'spell', name: 'Magic Missile', detail: 'renamed', places: ['Wizard rank 1'] }] }, both: [], elsewhere: {} } },
+    search: { results: [{ name: 'Fireball', type: 'spell', level: 3, book: 'PC', remaster: true }] },
+    rule: { changes: [], records: [{ name: 'Fireball', type: 'spell', level: 3, book: 'PC', traits: 'fire', remaster: true, text: 'Boom <img src=x>\nMore' }] } };
+  ok('an export is listed by the character\'s name', w.fgName('<root><character><actions><a><name type="string">Step</name></a></actions><name type="string">Alice</name></character></root>', 'x') === 'Alice');
+  let sent = '';
+  const real = w.fetch;
+  w.fetch = async (url, o = {}) => { const k = String(url).match(/^api\/(\w+)/)?.[1]; if (k === 'check') sent = o.body; return k ? { ok: true, json: async () => answers[k] } : real(url, o); };
+  await w.findRulesData();
+  w.processXmlText(xml, 'Bob.xml');
+  const text = () => page.getElementById('rendered').textContent;
+  await wait(() => /Magic Missile/.test(text()));
+  ok('comparison shown', /Compared with the rules data \(2\)/.test(text()) && /Magic Missile: renamed \(Wizard rank 1\)/.test(text()), text().slice(-600));
+  ok('a corrected value is no outdated copy', /Corrected by Character Fixes.*Majestic Will/s.test(text()) && !/Majestic Will: sheet/.test(text()));
+  ok('unknown feats are listed', /Feats without a record.*Homemade/s.test(text()));
+  ok('the comparison is in the Markdown', /Compared with the rules data[^]*Magic Missile/.test(page.getElementById('raw-pre').textContent));
+  ok('names are text, not markup', !page.getElementById('bad'));
+  ok('the open character is sent', /^<character/.test(sent) && />Alice</.test(sent), sent.slice(0, 80));
+  const form = page.querySelector('.rules-form');
+  form.querySelector('input').value = 'fire';
+  form.requestSubmit();
+  await wait(() => page.querySelector('.rule-link'));
+  page.querySelector('.rule-link').click();
+  const modal = page.getElementById('gloss-modal-content');
+  await wait(() => /Boom/.test(modal.textContent));
+  ok('a record opens, its text escaped', modal.querySelectorAll('.gp-body p').length === 2 && !modal.querySelector('img'), modal.innerHTML);
+  const slow = w.fetch;
+  w.fetch = async (url, o) => { if (/name=Slow/.test(url)) { await new Promise(r => setTimeout(r, 150)); return { ok: true, json: async () => ({ changes: [], records: [{ name: 'Slow', type: 'spell', text: 'Late' }] }) }; } return slow(url, o); };
+  const late = w.openRule('Slow');
+  await w.openRule('Fireball');
+  await late;
+  ok('a late answer does not replace a newer one', /Boom/.test(modal.textContent) && !/Late/.test(modal.textContent));
+  w.fetch = async () => { throw new Error('gone'); };
+  w.processXmlText(xml, 'Bob.xml');
+  await wait(() => /failed/.test(text()));
+  ok('a stopped program is reported', /failed: pf2e-mcp-web isn't running any more/.test(text()));
+  w.fetch = real;
+
+  ok('the whole sheet renders', /## Data Health/.test(w.render(doc.querySelector('character'))));
+}
+
+addEventListener('load', async () => {
+  try { await run(); } catch (e) { failed++; lines.push('ERROR ' + e.stack); }
+  lines.push(`${count - failed} of ${count} checks passed`);
+  document.getElementById('out').textContent = lines.join('\n');
+  document.title = failed ? 'FAILED' : 'PASSED';
+});
+</script>

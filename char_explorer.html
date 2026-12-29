@@ -451,6 +451,7 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 1.8rem 2.2rem;
+      margin: auto;
       max-width: 700px;
       width: calc(100vw - 2rem);
       max-height: 88vh;
@@ -458,7 +459,8 @@
       box-shadow: var(--shadow-lg);
     }
     #gloss-modal::backdrop { background: rgba(6,6,12,0.66); backdrop-filter: blur(4px); }
-    #gloss-modal .gp-head { margin-bottom: 0.6rem; }
+    #gloss-modal .gp-head { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+    #gloss-modal .gp-body + .gp-head { margin-top: 1.4rem; }
     #gloss-modal .gp-name { font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; }
     #gloss-modal .gp-kind { font-size: 0.78rem; }
     #gloss-modal .gp-meta { font-size: 0.9rem; margin: 0.9rem 0; background: #12122a; border: 1px solid #2a2a44; border-radius: 8px; padding: 0.6rem 0.9rem; }
@@ -533,8 +535,13 @@
     .sp-badge.shared { border-color: #5a8aa855; color: #9fd0ee; }
     .sp-badge.shared.missing { border-color: #a86a5a88; color: #eeb09f; }
     /* Outbound: solid underline, unlike the dotted glossary links that stay on the page. */
+    #rendered a[href^="https://github.com/"] { color: #9fd0ee; }
     #rendered a.aon { color: #9fd0ee; text-decoration: underline; text-decoration-color: #5a8aa8; text-underline-offset: 2px; }
     #rendered a.aon:hover { color: #c9e6ff; }
+    .rules-form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+    .rules-form input, .rules-form select { background: #16161f; color: inherit; border: 1px solid #3a3a55; border-radius: 6px; padding: 0.4rem 0.6rem; font: inherit; }
+    .rules-form input { flex: 1 1 16rem; min-width: 0; }
+    .rule-link { background: none; border: 0; padding: 0; font: inherit; color: #9fd0ee; text-decoration: underline; cursor: pointer; }
 
     /* ── Search bars ── */
     #sg-wrap { display: flex; align-items: center; }
@@ -1035,7 +1042,8 @@
 // ══ Constants ════════════════════════════════════════════════════════════════
 
 const KNOWN_VERSIONS = new Map([
-  ['5.1|20260124|21|CoreRPG:7', 'tested — Tevok_15 export'],
+  ['5.1|20260124|21|CoreRPG:7', 'tested'],
+  ['5.1|20260124|21|CoreRPG:8', 'tested'],
 ]);
 
 const ABILITY_ABBR = {
@@ -1264,7 +1272,11 @@ function descText(item) {
   return desc.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function itemPassiveBonuses(item, bloodlineSkills = []) {
+// What an item's text gives. A bonus for one use only ("Athletics checks to Climb") is not a
+// bonus to the skill: those come back with conditional = true, as "+1 Athletics (only to Climb)".
+const ONLY_FOR_RE = /^\s*(?:skill\s+)?(?:checks?|rolls?)?\s*((?:to|against|involving|when|while|if|for|made)\s[^.,;]{2,80})/;
+
+function itemPassiveBonuses(item, bloodlineSkills = [], conditional = false) {
   const text = descText(item);
   if (!text) return [];
 
@@ -1284,14 +1296,22 @@ function itemPassiveBonuses(item, bloodlineSkills = []) {
   for (const m of text.matchAll(primary)) {
     const val  = parseInt(m[1], 10);
     const raw  = m[2].trim();
+    const only = text.slice(m.index + m[0].length).match(ONLY_FOR_RE)?.[1].trim();
+    if (conditional !== !!only) continue;
     for (const p of raw.split(/\s+and\s+/i)) {
       const part = p.trim();
       if (part && part.length < 50) {
+        if (only) { bonuses[`${part} (only ${only})`] = val; continue; }
         record(part, val);
         lastTargets.push(part.toLowerCase().trim());
       }
     }
   }
+
+  const finish = () => Object.entries(bonuses).sort((a,b) => a[0].localeCompare(b[0])).map(([k, v]) =>
+    (k === 'speed' || k.includes('foot')) ? `+${v} ft Speed` : `+${v} ${k.includes('(only ') ? k.replace(/^[^(]+/, titleCase) : titleCase(k)}`
+  );
+  if (conditional) return finish();
 
   const override = /grants?\s+a\s+\+(\d+)(?:\s+item)?\s+bonus\b(?!\s+to\b)/gi;
   for (const m of text.matchAll(override)) {
@@ -1305,9 +1325,7 @@ function itemPassiveBonuses(item, bloodlineSkills = []) {
   for (const m of text.matchAll(/(?:High Jump and Long Jump|Long Jump) is \+(\d+)/gi))
     bonuses['athletics (jump)'] = Math.max(bonuses['athletics (jump)'] ?? 0, parseInt(m[1], 10));
 
-  return Object.entries(bonuses).sort((a,b) => a[0].localeCompare(b[0])).map(([k, v]) =>
-    (k === 'speed' || k.includes('foot')) ? `+${v} ft Speed` : `+${v} ${titleCase(k)}`
-  );
+  return finish();
 }
 
 function parseInventory(char, bloodlineSkills = []) {
@@ -1335,13 +1353,17 @@ function parseInventory(char, bloodlineSkills = []) {
     const carriedRaw = txt(item, 'carried', '0');
     const itemId     = item.tagName;
     const tracked    = itemEffects[itemId] ?? [];
-    const bonuses    = tracked.length ? tracked : itemPassiveBonuses(item, bloodlineSkills);
+    const bonuses    = tracked.length ? tracked : [...itemPassiveBonuses(item, bloodlineSkills), ...itemPassiveBonuses(item, bloodlineSkills, true)];
     const automation = txt(item, 'automation').trim();
     return {
       id:         itemId,
       name:       txt(item, 'name'),
       level:      txt(item, 'level', '0'),
       bulk:       txt(item, 'bulk', '—'),
+      bulk_raw:   txt(item, 'bulk'),
+      usage:      txt(item, 'methodofuse'),
+      passive:    itemPassiveBonuses(item, bloodlineSkills),   // what the text gives, effects or not
+      passive_if: itemPassiveBonuses(item, bloodlineSkills, true),
       count:      num(item, 'count', 1),
       subtype:    txt(item, 'subtype'),
       type:       txt(item, 'type'),
@@ -1456,6 +1478,10 @@ function parseSpellsets(char) {
           // FG has no signature-spell field — set later by dedupeSignatureClones
           // when a contiguous heightened clone-run is detected.
           is_sig:     false,
+          // The Heightened Cast extension does have fields: a tick for signature spells,
+          // and a mark on the temporary copies it makes for casting at another rank.
+          hc_sig:     num(sp, 'hc_signature') === 1,
+          hc_copy:    num(sp, 'hc_copy') === 1,
           // A leading space is a player marker — in Tevok's notes, a spellbook spell
           // he also knows as a Sorcerer. txt() trims it, so read the raw text.
           marked_shared: /^\s/.test(findPath(sp, 'name')?.textContent || ''),
@@ -1540,9 +1566,37 @@ function spellTags(name) {
   rest = rest.replace(/\*+\s*$/, '').trim();
   // A trailing tag only counts when it's all capitals — "Divine Lance (MA)" — so a
   // parenthetical belonging to the spell's own name ("Ignition (Amp)") stays put.
-  const trail = rest.match(/\s\(([A-Z]{1,3})\)\s*$/)?.[1];
-  if (trail) { tags.push(trail); rest = rest.replace(/\s\([A-Z]{1,3}\)\s*$/, '').trim(); }
+  // "(S4)" numbers a signature.
+  const trail = rest.match(/\s\(([A-Z]{1,3}|S\d{1,2})\)\s*$/)?.[1];
+  if (trail) { tags.push(trail); rest = rest.replace(/\s\((?:[A-Z]{1,3}|S\d{1,2})\)\s*$/, '').trim(); }
+  // "Heal Grad 5", "Heal Rank 5": the rank is where the row is listed, not part of the name.
+  rest = rest.replace(/\s+(?:Grad|Rank)\s+\d{1,2}$/i, '');
   return { star: !!m[1] || trailStar, tags, base: rest };
+}
+
+// With Heightened Cast's tick boxes nothing has to be guessed: a ticked row is the
+// signature spell at the rank it was taken. Its other rows are copies, not spells known.
+function useSignatureTicks(ss, maxRank, baseKey) {
+  const ticks = {}, takenAt = {};
+  for (const [rank, spells] of Object.entries(ss.levels))
+    for (const sp of spells) {
+      if (!sp.hc_sig) continue;
+      sp.is_sig = true;
+      sp.sig_role = 'taken';
+      (ticks[rank] ??= []).push(sp.name);
+      takenAt[baseKey(sp.name)] = parseInt(rank, 10);
+    }
+  const known = {};
+  for (const [rank, spells] of Object.entries(ss.levels))
+    for (const sp of spells) {
+      const from = takenAt[baseKey(sp.name)];
+      if (!sp.hc_sig && (sp.hc_copy || from)) { sp.sig_role = 'copy'; sp.sig_from = from ?? null; }
+      else (known[rank] ??= []).push(sp);
+    }
+  ss.sigInfo = { maxRank, groups: [], ticks };
+  ss.displayLevels = ss.levels;
+  ss.levels = known;
+  return ss;
 }
 
 function dedupeSignatureClones(ss) {
@@ -1564,6 +1618,7 @@ function dedupeSignatureClones(ss) {
     ss.displayLevels = ss.levels;
     return ss;
   }
+  if (Object.values(ss.levels).flat().some(sp => sp.hc_sig)) return useSignatureTicks(ss, Math.max(0, ...slotRanksAll), baseKey);
   const slotRanks = Object.keys(ss.slots).map(Number).filter(n => n >= 1);
   const maxRank = slotRanks.length ? Math.max(...slotRanks) : 0;
 
@@ -1591,23 +1646,24 @@ function dedupeSignatureClones(ss) {
     const uniq       = [...new Set(buckets)];
     const contiguous = allNumeric && uniq.length === buckets.length &&
                        uniq.every((b, i) => i === 0 || b === uniq[i - 1] + 1);
-    const isRun = list.length > 1 && sameBase && contiguous &&
+    const numbered = parseInt(list.flatMap(x => spellTags(x.sp.name).tags).find(t => /^S\d+$/.test(t))?.slice(1) ?? '', 10) || 0;
+    const starred = list.find(x => spellTags(x.sp.name).star) ?? list.find(x => numbered && parseInt(x.rank, 10) === numbered);
+    const isRun = !!numbered || list.length > 1 && sameBase && contiguous &&
                   (uniq.length >= 3 || (uniq.length === 2 && uniq.at(-1) === maxRank));
 
     // A signature spell can be heightened BELOW the rank it was taken at, so the
     // lowest copy isn't necessarily where it spends a repertoire slot. A starred
     // row says where it does; without one, the lowest copy is the best guess.
-    const starred = list.find(x => spellTags(x.sp.name).star);
     const anchor = starred ?? list[0];
     const unstar = n => n.replace(/^\s*\*\s*/, '').replace(/\*+\s*$/, '').trim();
 
-    if (list.length > 1) {
+    if (list.length > 1 || numbered) {
       sigGroups.push({
         key,
         name: unstar(anchor.sp.name),
         baseRank: sameBase ? parseInt([...baseLevels][0], 10) : null,
-        anchorRank: parseInt(anchor.rank, 10),
-        unanchored: usesStars && !starred,
+        anchorRank: numbered || parseInt(anchor.rank, 10),
+        unanchored: usesStars && !starred && !numbered,
         buckets,
         isRun,
       });
@@ -1732,16 +1788,24 @@ function parseProficiencies(char) {
 
 // ══ Consistency checks ═══════════════════════════════════════════════════════
 
+const BONUS_TYPES = new Set(['item', 'status', 'circumstance', 'untyped', 'proficiency']);
+
 function parseSkillEffects(effects) {
   const out = {};
   for (const eff of effects) {
     if (!eff.isactive) continue;
-    for (const m of eff.label.matchAll(/SKILL:\s*([+-]\d+)\s+(\w+)(?:,\s*(\w+))?/gi)) {
-      const bonus  = parseInt(m[1], 10);
-      const btype  = m[2].toLowerCase();
-      const target = (m[3] || 'all').toLowerCase().trim();
-      out[target] ??= [];
-      out[target].push([bonus, btype, eff.name || eff.label]);
+    for (const m of eff.label.matchAll(/SKILL:\s*([+-]?\d+)\b([^;|\]]*)/gi)) {
+      // The type and the skills can come in any order: "+2 item, society",
+      // "-2 perception, status", "2 item, stealth, intimidation".
+      let btype = '';
+      const targets = [];
+      for (const part of m[2].toLowerCase().split(',')) {
+        const words = part.trim().split(/\s+/).filter(Boolean);
+        if (words.length && BONUS_TYPES.has(words[0])) { btype ||= words[0]; words.shift(); }
+        if (words.length) targets.push(words.join(' '));
+      }
+      for (const t of targets.length ? targets : ['all'])
+        (out[t] ??= []).push([parseInt(m[1], 10), btype || 'untyped', eff.name || eff.label]);
     }
   }
   return out;
@@ -1757,17 +1821,527 @@ function checkSkillTotals(skills, armorCheckPenalty = 0) {
   });
 }
 
-function checkMiscVsEffects(skills, effects) {
-  const skillEffs = parseSkillEffects(effects);
-  return skills.flatMap(s => {
-    if (s.misc === 0) return [];
-    const targets = new Set([s.label.toLowerCase(), (s.sublabel||'').toLowerCase(), 'all'].filter(Boolean));
-    let tracked = 0;
-    for (const t of targets) for (const [b] of skillEffs[t] ?? []) tracked += b;
-    const unaccounted = s.misc - tracked;
-    if (unaccounted <= 0) return [];
-    return [`  ⚠ **${s.name}**: +${s.misc} misc total, +${tracked} explained by tracked active effects → +${unaccounted} is hardcoded directly on the skill (not toggled by item equipped/stowed state)`];
+// ══ Data Health: what the numbers on the sheet say ═══════════════════════════
+// Every finding is a line starting with ⚠ or 💡. runConsistencyChecks gives each
+// check a level for its ⚠ lines ("wrong" or "check"); 💡 lines are always hints.
+const RANKS = ['untrained', 'trained', 'expert', 'master', 'legendary'];
+const LORE_SKILL = s => s.label.toLowerCase() === 'lore';
+const skillKeys = s => LORE_SKILL(s)
+  ? [`${s.sublabel} lore`, `lore ${s.sublabel}`, s.sublabel].map(x => x.toLowerCase().trim())
+  : [s.label.toLowerCase()];
+const quoteList = names => names.map(n => `'${n}'`).join(', ');
+
+// Untrained Improvisation (Player Core): level − 2, level − 1 from 5th, full level from 7th.
+const untrainedImprovBonus = level => level >= 7 ? level : level >= 5 ? level - 1 : Math.max(0, level - 2);
+
+// What an item's text gives to one skill (item bonuses only).
+function itemSkillBonus(item, skill) {
+  let best = 0;
+  for (const b of item.passive ?? []) {
+    const m = b.match(/^\+(\d+)\s+(.+)$/);
+    if (m && skillKeys(skill).includes(m[2].toLowerCase().replace(/\s+skills?$/, '').trim()))
+      best = Math.max(best, parseInt(m[1], 10));
+  }
+  return best;
+}
+
+// The same for bonuses that count for one use only: { val, only } or null.
+function itemConditionalBonus(item, skill) {
+  for (const b of item.passive_if ?? []) {
+    const m = b.match(/^\+(\d+)\s+(.+?)\s+\((only .+)\)$/);
+    if (m && skillKeys(skill).includes(m[2].toLowerCase().replace(/\s+skills?$/, '').trim())) return { val: parseInt(m[1], 10), only: m[3] };
+  }
+  return null;
+}
+
+// Where a skill's Misc comes from. Fantasy Grounds never writes Misc itself, so this is
+// always typed in, and it adds to every effect: the same bonus in both counts twice.
+const BETTER_VERSION_RE = /\b(?:greater|major|true|extreme|supreme)\b/i;
+function explainMisc(s, ctx) {
+  const { inventory, effects, level, feats } = ctx;
+  const giving = worn => inventory
+    .filter(i => (i.carried_raw === '2') === worn && ['1', '2'].includes(i.carried_raw))
+    .map(i => ({ name: i.name, val: itemSkillBonus(i, s) })).filter(i => i.val > 0);
+  const worn = giving(true), carried = giving(false);
+  const effs = parseSkillEffects(effects);
+  const effItems = [...skillKeys(s), 'all'].flatMap(k => effs[k] ?? []).filter(([v, t]) => t === 'item' && v > 0);
+  const max = Math.max(0, ...worn.map(i => i.val));
+  const out = { worn, carried, effItems, max, kind: 'unknown', names: [], improv: 0 };
+
+  if (s.proflevel === 'untrained' && feats.some(f => /^untrained improvisation\b/i.test(f))) {
+    out.improv = untrainedImprovBonus(level);
+    const rest = s.misc - out.improv;
+    out.kind = rest === 0 || rest === max ? 'improv' : 'improv-off';
+    return out;
+  }
+  const same = worn.filter(i => i.val === s.misc);
+  if (same.length) return { ...out, kind: 'item', names: [same[0].name] };
+  if (worn.length > 1 && s.misc === worn.reduce((n, i) => n + i.val, 0))
+    return { ...out, kind: 'sum', names: worn.map(i => i.name) };
+  // One text covers all versions of an item, and only its first number can be read reliably.
+  const better = worn.filter(i => i.val < s.misc && BETTER_VERSION_RE.test(i.name));
+  if (better.length) return { ...out, kind: 'version', names: [better[0].name] };
+  for (const i of inventory.filter(i => i.carried_raw === '2')) {
+    const b = itemConditionalBonus(i, s);
+    if (b && (b.val === s.misc || b.val < s.misc && BETTER_VERSION_RE.test(i.name))) return { ...out, kind: 'conditional', names: [i.name], only: b.only };
+  }
+  const held = carried.filter(i => i.val === s.misc);
+  if (held.length) return { ...out, kind: 'carried', names: [held[0].name] };
+  return out;
+}
+
+const RECALL_SKILLS = new Set(['arcana', 'crafting', 'lore', 'medicine', 'nature', 'occultism', 'religion', 'society']);
+
+function checkSkillMisc(skills, ctx) {
+  const wrong = [], check = [], hint = [], improv = [];
+  const recall = (parseSkillEffects(ctx.effects)['recall knowledge'] ?? []).filter(([v, t]) => t === 'item' && v > 0);
+  const byHand = [];
+  for (const s of skills) {
+    if (s.misc <= 0) continue;
+    const e = explainMisc(s, ctx);
+    if (e.kind === 'improv') continue;
+    if (e.kind === 'improv-off') { improv.push({ s, want: e.improv }); continue; }
+    const known = e.kind !== 'unknown';
+    if (e.kind === 'sum')
+      wrong.push(`  ⚠ **${s.name}**: Misc +${s.misc} adds up the item bonuses of ${quoteList(e.names)}. Item bonuses don't stack: only +${e.max} counts.`);
+    if (e.effItems.length) {
+      const list = e.effItems.map(([v, , n]) => `'${n}' (+${v} item)`).join(', ');
+      if (known) wrong.push(`  ⚠ **${s.name}**: +${s.misc} is typed into Misc (${quoteList(e.names)}) and an effect gives an item bonus too: ${list}. Fantasy Grounds adds both, but item bonuses don't stack. Keep only the higher one.`);
+      else check.push(`  ⚠ **${s.name}**: +${s.misc} is typed into Misc, and an effect adds an item bonus on top: ${list}. If the +${s.misc} is an item bonus as well, it counts twice.`);
+      continue;
+    }
+    if (e.kind === 'sum') continue;
+    if (e.kind === 'unknown') {
+      check.push(`  ⚠ **${s.name}**: Misc +${s.misc} is typed in, and no worn item explains it${e.max ? ` (${quoteList(e.worn.map(i => i.name))} gives +${e.max})` : ''}. Is it still right?`);
+      continue;
+    }
+    if (e.kind === 'conditional') {
+      hint.push(`  💡 **${s.name}**: Misc +${s.misc} probably comes from ${quoteList(e.names)}, which gives it ${e.only}. Typed in, it counts for every check.`);
+      continue;
+    }
+    if (e.kind === 'carried')
+      check.push(`  ⚠ **${s.name}**: Misc +${s.misc} probably comes from ${quoteList(e.names)}, but that item is only carried, not worn.`);
+    else byHand.push(`${s.name} +${s.misc} (${e.kind === 'version' ? 'probably ' : ''}${e.names[0]})`);
+    if (recall.length && RECALL_SKILLS.has(s.label.toLowerCase()))
+      check.push(`  ⚠ **${s.name}**: on Recall Knowledge, the typed-in +${s.misc} item bonus adds to ${recall.map(([v, , n]) => `'${n}' (+${v} item)`).join(', ')}. Only the higher one should count.`);
+  }
+  const groups = {};
+  for (const { s, want } of improv) (groups[`${s.misc}|${want}`] ??= []).push(s.name);
+  for (const [k, names] of Object.entries(groups)) {
+    const [has, want] = k.split('|');
+    wrong.push(`  ⚠ **Untrained Improvisation**: gives +${want} at level ${ctx.level}, but Misc says +${has} for ${names.join(', ')}.`);
+  }
+  if (byHand.length)
+    hint.push(`  💡 Typed in by hand, matching a worn item: ${byHand.join(', ')}. Don't add automation for the same bonus, or it counts twice. It also stays when you take the item off.`);
+  return { wrong, check: [...check, ...hint] };
+}
+
+// A worn item whose bonus is nowhere: not typed in, no effect.
+function checkMissingItemBonuses(char, skills, ctx) {
+  const effs = parseSkillEffects(ctx.effects);
+  const labels = ctx.effects.filter(e => e.isactive).map(e => e.label);
+  const effectMax = (re) => Math.max(0, ...labels.flatMap(l => [...l.matchAll(re)].map(m => parseInt(m[1], 10))));
+  const saves = ['fortitude', 'reflex', 'will'].map(s => num(char, `saves/${s}/misc`));
+  const issues = [];
+  for (const item of ctx.inventory) {
+    if (item.carried_raw !== '2') continue;
+    if (/\bEFFECT\s+equip\b/i.test(item.automation)) {
+      if (!children(char, 'effects').some(e => txt(e, 'effectsourcelink/recordname').includes(`inventorylist.${item.id}`)))
+        issues.push(`  ⚠ **${item.name}** is worn and has automation, but its effect isn't on the character. Take it off and put it on again.`);
+      continue;
+    }
+    if (item.tracked || ctx.known?.has(plainEntryName(item.name))) continue;   // a known mistake is told there
+    const missing = [];
+    for (const b of item.passive) {
+      const m = b.match(/^\+(\d+)\s+(.+)$/);
+      if (!m) continue;
+      const val = parseInt(m[1], 10), target = m[2].toLowerCase();
+      if (/^ft speed$/.test(target)) {
+        if (num(char, 'speed/misc') < val && !labels.some(l => /\bSPEED\s*:/i.test(l))) missing.push(`+${val} feet Speed`);
+      } else if (/^sav(?:es|ing throws?)$/.test(target)) {
+        if (Math.min(...saves) < val && effectMax(/\bSAVE:\s*\+?(\d+)\s*item\b/gi) < val) missing.push(`+${val} to saves`);
+      } else if (target === 'ac') {
+        if (num(char, 'ac/sources/acitem') + num(char, 'ac/sources/acmisc') < val && effectMax(/\bAC:\s*\+?(\d+)\s*item\b/gi) < val) missing.push(`+${val} to AC`);
+      } else {
+        const s = skills.find(x => itemSkillBonus({ passive: [b] }, x) > 0);
+        if (!s) continue;                         // prose the text reader misread, or a skill not on the sheet
+        const eff = Math.max(0, ...[...skillKeys(s), 'all'].flatMap(k => effs[k] ?? []).filter(([, t]) => t === 'item').map(([v]) => v));
+        if (Math.max(eff, s.misc) < val) missing.push(`+${val} to ${s.name}`);
+      }
+    }
+    if (missing.length)
+      issues.push(`  ⚠ **${item.name}** is worn or held, but ${missing.join(', ')} isn't on the sheet. Add it in one place only: by hand, or as an effect (which counts only while the character is in the combat tracker).`);
+  }
+  return issues;
+}
+
+// AC, saves, attacks and proficiency numbers, recalculated the way the ruleset does it.
+function checkTotals(char, skills, abilities) {
+  const issues = [];
+  const bonus = ab => abilities[ab]?.bonus ?? 0;
+  const say = (what, has, want, how) => { if (has !== want) issues.push(`  ⚠ **${what}** is ${has}, but its parts add up to ${want} (${how}).`); };
+  const src = findPath(char, 'ac/sources');
+  if (src && findPath(char, 'ac/totals/general') && !txt(src, 'ability2')) {
+    const cap = num(char, 'encumbrance/armormaxstatbonusactive') > 0 ? num(char, 'encumbrance/armormaxstatbonus') : 999;
+    const dex = Math.min(bonus(txt(src, 'ability') || 'dexterity'), cap);
+    const parts = ['armor', 'acshieldactive', 'prof', 'acitem', 'acmisc', 'temporary'].map(f => num(src, f));
+    say('AC', num(char, 'ac/totals/general'), 10 + dex + parts.reduce((a, b) => a + b, 0),
+        `10 + ability ${dex} + armor ${parts[0]} + proficiency ${parts[2]} + other ${parts[1] + parts[3] + parts[4] + parts[5]}`);
+  }
+  for (const [sv, ab] of [['fortitude', 'constitution'], ['reflex', 'dexterity'], ['will', 'wisdom']]) {
+    const n = findPath(char, `saves/${sv}`);
+    if (!n || !findPath(n, 'total')) continue;
+    const abil = bonus(txt(n, 'ability') || ab), other = num(n, 'misc') + num(n, 'temporary');
+    say(titleCase(sv), num(n, 'total'), num(n, 'base') + abil + other, `proficiency ${num(n, 'base')} + ability ${abil} + other ${other}`);
+  }
+  for (const w of children(char, 'weaponlist')) {
+    if (!findPath(w, 'attack1') || !txt(w, 'proflevel')) continue;   // rows without a proficiency aren't real attacks
+    const kind = num(w, 'type') === 1 ? 'ranged' : 'melee';
+    const ab = txt(w, 'attackstat') || txt(char, `attackbonus/${kind}/ability`) || (kind === 'ranged' ? 'dexterity' : 'strength');
+    const other = num(w, 'bonus') + num(w, 'attack1modifier') + num(char, 'attackbonus/base') +
+                  num(char, `attackbonus/${kind}/misc`) + num(char, `attackbonus/${kind}/temporary`);
+    say(`Attack with ${txt(w, 'name')}`, num(w, 'attack1'), num(w, 'prof') + bonus(ab) + other,
+        `proficiency ${num(w, 'prof')} + ability ${bonus(ab)} + other ${other}`);
+  }
+
+  // Proficiency = level + 2 per rank. When most differ, the table plays without level.
+  const level = num(char, 'level');
+  const profs = [
+    ...skills.map(s => [s.name, s.proflevel, s.prof]),
+    ...(src ? [['AC', txt(src, 'proflevel'), num(src, 'prof')]] : []),
+    ...['fortitude', 'reflex', 'will'].map(s => [titleCase(s), txt(char, `saves/${s}/proflevel`), num(char, `saves/${s}/base`)]),
+    ...children(char, 'weaponlist').map(w => [txt(w, 'name'), txt(w, 'proflevel'), num(w, 'prof')]),
+    ...children(char, 'spellset').map(s => [`${txt(s, 'label')} DC`, txt(s, 'dc/proflevel'), num(s, 'dc/prof')]),
+  ].filter(([, r]) => RANKS.indexOf(r) > 0);
+  const off = profs.filter(([, r, p]) => p !== level + 2 * RANKS.indexOf(r));
+  if (off.length * 2 > profs.length)
+    issues.push(`  💡 Most proficiency bonuses aren't level + rank. If you don't play the variant "Proficiency without Level", change the level up and down once so that Fantasy Grounds recalculates them.`);
+  else
+    for (const [n, r, p] of off)
+      issues.push(`  ⚠ **${n}**: the proficiency bonus is ${sign(p)}, but ${r} at level ${level} gives ${sign(level + 2 * RANKS.indexOf(r))}.`);
+  return issues;
+}
+
+// Ranks the level doesn't allow yet, and more legendary skills than normal increases give.
+function checkSkillRanks(char, skills) {
+  const level = num(char, 'level');
+  const from = { expert: 2, master: 7, legendary: 15 };
+  const isPerception = s => s.label.toLowerCase() === 'perception';   // rises with the class, not with skill increases
+  const issues = skills.filter(s => !isPerception(s) && level < (from[s.proflevel] ?? 0))
+    .map(s => `  ⚠ **${s.name}** is ${s.proflevel}, which is possible from level ${from[s.proflevel]} on. The character is level ${level}.`);
+  const fast = children(char, 'classes').some(c => /rogue|investigator/i.test(txt(c, 'name')));
+  const allowed = level < 15 ? 0 : fast ? level - 14 : Math.floor((level - 13) / 2);
+  const leg = skills.filter(s => s.proflevel === 'legendary' && !LORE_SKILL(s) && !isPerception(s));
+  if (level >= 15 && leg.length > allowed)
+    issues.push(`  ⚠ ${leg.length} legendary skills (${leg.map(s => s.name).join(', ')}), but the normal skill increases allow only ${allowed} at level ${level}. Does a feat or archetype give the rest?`);
+  return issues;
+}
+
+// ── Gear ─────────────────────────────────────────────────────────────────────
+const BAG_RE = /spacious pouch|bag of holding|handy haversack|knapsack of halflingkind|extradimensional/i;
+
+function checkBulk(char, abilities, inventory, feats) {
+  const onBody = inventory.filter(i => ['1', '2'].includes(i.carried_raw));
+  let light = 0, full = 0;
+  const blank = [];
+  for (const i of onBody) {
+    const b = (i.bulk_raw ?? '').trim();
+    if (/^l$/i.test(b)) light += i.count;
+    else if (/^\d+(\.\d+)?$/.test(b)) { if (parseFloat(b) >= 1) full += parseFloat(b) * i.count; else light += Math.round(parseFloat(b) * 10) * i.count; }
+    else if (!b) blank.push(i.name);
+  }
+  const load = full + Math.floor(light / 10 + 1e-9);
+  const own = 5 + (abilities.strength?.bonus ?? 0) +
+    (feats.some(f => /hefty hauler/i.test(f)) ? 2 : 0) +
+    (onBody.some(i => i.carried_raw === '2' && /lifting belt/i.test(i.name)) ? 1 : 0);
+  const limit = Math.max(own, num(char, 'encumbrance/nopenalty'));   // FG's own limit can hold a table's adjustment
+  const issues = [];
+  if (load > limit) {
+    const bag = inventory.find(i => BAG_RE.test(i.name));
+    issues.push(`  ⚠ Carried items add up to **${load} Bulk**, but the character is encumbered above ${limit}.` +
+      (own < limit ? ` That limit includes an adjustment typed into Fantasy Grounds; Strength, feats and belt give ${own}.` : '') +
+      (bag ? ` There is a **${bag.name}**: put things in it and set them to "not carried".` : ''));
+  }
+  const fg = parseFloat(txt(char, 'encumbrance/load')) || 0;
+  if (Math.abs(fg - load) >= 1.5)
+    issues.push(`  💡 Fantasy Grounds shows ${fg} Bulk, but the items add up to ${load}. FG adds up the weight field, not the Bulk field.`);
+  if (blank.length)
+    issues.push(`  💡 Carried without a Bulk value, so missing from the total: ${blank.join(', ')}.`);
+  return issues;
+}
+
+function checkWornItems(inventory, feats) {
+  const invested = inventory.filter(i => i.carried_raw === '2' && /\binvested\b/i.test(i.traits));
+  const max = feats.some(f => /incredible investiture/i.test(f)) ? 12 : 10;
+  const issues = [];
+  if (invested.length > max)
+    issues.push(`  ⚠ ${invested.length} invested items are worn, but only ${max} are allowed.`);
+  const slots = {};
+  for (const i of invested) {
+    const u = i.usage.toLowerCase().trim();
+    if (/^worn \w+$/.test(u) && !/^worn (?:armor|clothing|garment)$/.test(u)) (slots[u] ??= []).push(i.name);
+  }
+  for (const [u, names] of Object.entries(slots))
+    if (names.length > 1) issues.push(`  ⚠ ${quoteList(names)} are both "${u}". Only one can be worn at a time.`);
+  return issues;
+}
+
+// ── Spell lists ──────────────────────────────────────────────────────────────
+function rawSpellRows(char) {
+  return children(char, 'spellset').map(node => {
+    const rows = [];
+    for (const l of children(node, 'levels'))
+      for (const sp of children(l, 'spells')) {
+        const name = txt(sp, 'name').replace(/\\n\s*$/, '').trim();
+        if (!name) continue;
+        rows.push({ node: sp, name, rank: parseInt(l.tagName.replace(/\D/g, '') || '0', 10), own: num(sp, 'level'),
+          type: txt(sp, 'spelltype').toUpperCase(), prepared: num(sp, 'prepared'), traditions: txt(sp, 'traditions').toLowerCase(),
+          copy: num(sp, 'hc_copy') === 1, actions: children(sp, 'actions').length });
+      }
+    return { node, rows, label: txt(node, 'label') || 'Spellcasting', type: txt(node, 'castertype').toLowerCase(),
+             tradition: txt(node, 'tradition').toLowerCase(), slots: r => num(node, `availablelevel${r}`) };
   });
+}
+
+const CASTER_LABEL_RE = /spellcasting|wizard|witch|magus|cleric|druid|animist|sorcerer|bard|oracle|psychic|summoner/i;
+
+function checkSpellLists(char) {
+  const wrong = [], check = [];
+  for (const ss of rawSpellRows(char)) {
+    if (!ss.rows.length) { check.push(`  💡 **${ss.label}** has no spells. If nothing belongs there, it can be deleted.`); continue; }
+    const caster = CASTER_LABEL_RE.test(ss.label) && ss.type !== 'points';
+    const seen = {};
+    for (const r of ss.rows) if (!r.copy) (seen[`${r.rank}|${r.name.toLowerCase()}`] ??= []).push(r);
+    for (const l of Object.values(seen))
+      if (l.length > 1) check.push(`  ⚠ **${ss.label}**: '${l[0].name}' is listed ${l.length}× at rank ${l[0].rank}.`);
+    if (caster)
+      for (const r of ss.rows)
+        if (r.rank > 0 && r.own > r.rank && !['CANTRIP', 'FOCUS'].includes(r.type))
+          wrong.push(`  ⚠ **${ss.label}**: '${r.name}' is a rank ${r.own} spell, but it's listed at rank ${r.rank}.`);
+    if (ss.type !== '' || !caster) continue;
+    for (let n = 0; n <= 10; n++) {
+      const slots = ss.slots(n), prep = ss.rows.filter(r => r.rank === n).reduce((a, r) => a + r.prepared, 0);
+      if (slots > 0 && prep > slots)
+        wrong.push(`  ⚠ **${ss.label}**: ${prep} ${n ? `spells prepared at rank ${n}` : 'cantrips prepared'}, but only ${slots} ${n ? `slot${slots > 1 ? 's' : ''}` : 'allowed'}. Unprepare one, or correct the number of slots.`);
+      else if (n && prep > 0 && prep < slots)
+        check.push(`  💡 **${ss.label}**: only ${prep} of ${slots} slots at rank ${n} have a prepared spell.`);
+    }
+    if (ss.tradition) {
+      const off = ss.rows.filter(r => r.traditions && !r.traditions.includes(ss.tradition));
+      if (off.length && off.length * 4 <= ss.rows.length)
+        check.push(`  ⚠ **${ss.label}**: not on the ${ss.tradition} list: ${off.map(r => `'${r.name}' (${r.traditions})`).join(', ')}. Is there a feat or feature that allows it?`);
+    }
+  }
+  return { wrong, check };
+}
+
+function checkFocusPool(char) {
+  const spells = new Set();
+  for (const ss of rawSpellRows(char))
+    if (ss.type === 'points')
+      for (const r of ss.rows) if (r.type !== 'CANTRIP') spells.add(spellTags(r.name).base.toLowerCase());
+  // A psychic starts with 2 points without a focus spell.
+  const start = children(char, 'classes').some(c => /psychic/i.test(txt(c, 'name'))) ? 2 : 0;
+  const pool = num(char, 'sp/total'), want = Math.min(3, start + spells.size);
+  if (!want || pool === want) return { wrong: [], check: [] };
+  if (start) return { wrong: [], check: [`  ⚠ The focus pool has **${pool}** point${pool === 1 ? '' : 's'}. A psychic starts with 2 and gets one more for each other focus spell, at most 3. This sheet has ${spells.size}.`] };
+  const issue = [`  ⚠ The focus pool has **${pool}** point${pool === 1 ? '' : 's'}, but ${spells.size} focus spell${spells.size === 1 ? '' : 's'} give${spells.size === 1 ? 's' : ''} ${want} (one each, at most 3).${pool > want ? ' Does a feat or feature give the rest?' : ''}`];
+  return pool > want ? { wrong: [], check: issue } : { wrong: issue, check: [] };   // some features give a point without a spell
+}
+
+// The archetype feats raise the DC's rank, but nothing in FG does it for you.
+function checkSpellDcRank(char, feats) {
+  const sets = children(char, 'spellset').filter(s => findPath(s, 'dc')).map(s => ({
+    label: txt(s, 'label'), type: txt(s, 'castertype'), tradition: txt(s, 'tradition').toLowerCase(),
+    ability: txt(s, 'dc/ability').toLowerCase(), rank: Math.max(0, RANKS.indexOf(txt(s, 'dc/proflevel').toLowerCase())), n: rawCount(s) }));
+  function rawCount(s) { return children(s, 'levels').reduce((n, l) => n + children(l, 'spells').length, 0); }
+  const issues = [], told = new Set();
+  for (const f of feats) {
+    const m = f.match(/\b(Expert|Master)\s+(\w+)\s+Spellcasting\b/i);
+    if (!m) continue;
+    const want = RANKS.indexOf(m[1].toLowerCase());
+    for (const s of sets)
+      if (s.label.toLowerCase().includes(m[2].toLowerCase()) && s.rank < want && !told.has(s)) {
+        told.add(s);
+        issues.push(`  ⚠ **${s.label}**: the spell DC is ${RANKS[s.rank]}, but the feat '${f}' makes it ${RANKS[want]}.`);
+      }
+  }
+  for (const s of sets) {
+    if (s.type !== 'points' || !s.n || !s.rank) continue;    // untrained is reported by the attribute check
+    const best = sets.filter(o => o !== s && o.type !== 'points' && o.ability === s.ability && o.tradition === s.tradition)
+      .sort((a, b) => b.rank - a.rank)[0];
+    if (best && best.rank > s.rank)
+      issues.push(`  ⚠ **${s.label}**: the focus spell DC is ${RANKS[s.rank]}, but ${best.label} is ${RANKS[best.rank]} with the same attribute and tradition. Both should be the same.`);
+  }
+  return issues;
+}
+
+// ── Old names ────────────────────────────────────────────────────────────────
+const OLD_DAMAGE = { negative: 'void', positive: 'vitality', good: 'holy or spirit', evil: 'unholy or spirit', lawful: 'spirit', chaotic: 'spirit' };
+
+function checkOldDamageTypes(char) {
+  const found = {};
+  for (const el of char.querySelectorAll('damagelist > * > type'))
+    for (const m of (el.textContent || '').toLowerCase().matchAll(/\b(negative|positive|good|evil|lawful|chaotic)\b/g)) {
+      let owner = '';
+      for (let n = el.parentElement; n && !owner; n = n.parentElement) owner = txt(n, 'name');
+      (found[m[1]] ??= new Set()).add(owner || '?');
+    }
+  return Object.entries(found).map(([t, names]) =>
+    `  ⚠ Damage type "${t}" is from before the Remaster, use "${OLD_DAMAGE[t]}": ${[...names].join(', ')}.`);
+}
+
+function checkDoubles(char) {
+  const issues = [];
+  const doubles = names => [...new Set(names.filter((n, i) => n && names.indexOf(n) !== i))];
+  const langs = doubles(children(char, 'languagelist').map(l => txt(l, 'name').toLowerCase()));
+  if (langs.length) issues.push(`  ⚠ Languages listed twice: ${langs.map(titleCase).join(', ')}.`);
+  const feats = children(char, 'featlist');
+  const repeatable = f => /more than once|multiple times|additional times?|each time you (?:select|take)/i.test(f.textContent) ||
+    /^(?:additional lore|assurance|skill training|armor proficiency|weapon proficiency|multilingual)\b/i.test(txt(f, 'name'));
+  const twice = doubles(feats.filter(f => !repeatable(f)).map(f => txt(f, 'name')));
+  if (twice.length) issues.push(`  ⚠ Feats listed twice: ${twice.join(', ')}.`);
+  const effs = children(char, 'effects').filter(e => num(e, 'isactive'))
+    .map(e => [txt(e, 'name'), txt(e, 'label'), txt(e, 'effectsourcelink/recordname')].join('|'));
+  for (const d of doubles(effs)) issues.push(`  ⚠ The effect '${d.split('|')[0] || d.split('|')[1]}' is on the character twice. Untyped bonuses then count twice.`);
+  return issues;
+}
+
+// ── Known mistakes in the Fantasy Grounds modules ────────────────────────────
+// The same list and the same comparison as the Character Fixes extension: an entry is
+// reported only while it still has exactly the known wrong value.
+const CHARACTER_FIXES_URL = 'https://github.com/mbastian71/fg-pf2e-character-fixes';
+// KNOWN_FIXES_BEGIN
+const KNOWN_FIXES = [
+  {"name": "Befuddle", "labels": [["Stupified", "Stupefied"]]},
+  {"name": "Breath of Life", "lines": [{"add": {"bonus": 0, "dice": "1d8", "dicemod": 0, "dicestat": "oddsl", "stat": "", "statmult": 1, "type": ""}, "list": "heallist", "new": {"bonus": 0, "dice": "2d8", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": ""}, "old": {"bonus": 0, "dice": "5d8", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": ""}}]},
+  {"name": "Collective Transposition", "save": "will"},
+  {"name": "Falling Stars", "lines": [{"list": "damagelist", "new": {"bonus": 0, "dice": "1d10", "dicemod": -3, "dicestat": "sl", "stat": "", "statmult": 1, "type": "bludgeoning"}, "old": {"bonus": 0, "dice": "6d10", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "bludgeoning"}}, {"list": "damagelist", "new": {"bonus": 0, "dice": "2d6", "dicemod": -4, "dicestat": "sl", "stat": "", "statmult": 1, "type": "cold"}, "old": {"bonus": 0, "dice": "14d6", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "cold"}}, {"list": "damagelist", "new": {"bonus": 0, "dice": "2d6", "dicemod": -4, "dicestat": "sl", "stat": "", "statmult": 1, "type": "electricity"}, "old": {"bonus": 0, "dice": "14d6", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "electricity"}}, {"list": "damagelist", "new": {"bonus": 0, "dice": "2d6", "dicemod": -4, "dicestat": "sl", "stat": "", "statmult": 1, "type": "fire"}, "old": {"bonus": 0, "dice": "14d6", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "fire"}}, {"list": "damagelist", "new": {"bonus": 0, "dice": "2d6", "dicemod": -4, "dicestat": "sl", "stat": "", "statmult": 1, "type": "sonic"}, "old": {"bonus": 0, "dice": "14d6", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "sonic"}}]},
+  {"name": "Gravity Wave", "lines": [{"list": "damagelist", "new": {"bonus": 0, "dice": "2d4", "dicemod": 0, "dicestat": "sl", "stat": "", "statmult": 1, "type": "bludgeoning"}, "old": {"bonus": 0, "dice": "6d4", "dicemod": 0, "dicestat": "sl", "stat": "", "statmult": 1, "type": "bludgeoning"}}]},
+  {"name": "Illusory Creature", "lines": [{"list": "damagelist", "new": {"bonus": 0, "dice": "1d4", "dicemod": 1, "dicestat": "sl", "stat": "", "statmult": 1, "type": "mental, nonlethal"}, "old": {"bonus": 0, "dice": "2d4", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "mental, nonlethal"}}, {"list": "damagelist", "new": false, "old": {"bonus": 0, "dice": "1d4", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "mental, nonlethal"}}]},
+  {"name": "Implosion", "lines": [{"list": "damagelist", "new": {"bonus": -15, "dice": "", "dicemod": 0, "dicestat": "", "stat": "sl", "statmult": 10, "type": ""}, "old": {"bonus": 75, "dice": "", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": ""}}]},
+  {"name": "Instant Minefield", "lines": [{"list": "damagelist", "new": {"bonus": 0, "dice": "1d6", "dicemod": -2, "dicestat": "sl", "stat": "", "statmult": 1, "type": "fire"}, "old": {"bonus": 0, "dice": "3d6", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "fire"}}, {"list": "damagelist", "new": {"bonus": 0, "dice": "1d6", "dicemod": -2, "dicestat": "sl", "stat": "", "statmult": 1, "type": "piercing"}, "old": {"bonus": 0, "dice": "3d6", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "piercing"}}]},
+  {"name": "Living Thunderbolt", "lines": [{"list": "damagelist", "new": {"bonus": 0, "dice": "1d12", "dicemod": 1, "dicestat": "evensl", "stat": "", "statmult": 1, "type": "electricity"}, "old": {"bonus": 0, "dice": "1d12", "dicemod": 0, "dicestat": "sl", "stat": "", "statmult": 1, "type": "electricity"}}]},
+  {"name": "Rewrite Memory", "save": "will"},
+  {"name": "Wall of Ice", "lines": [{"list": "damagelist", "new": {"bonus": 0, "dice": "1d6", "dicemod": -1, "dicestat": "oddsl", "stat": "", "statmult": 1, "type": "cold"}, "old": {"bonus": 0, "dice": "2d6", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": "cold"}}]},
+  {"name": "Shield", "labels": [["RESIST: 5 all", "RESIST: [5OCN] all"]], "note": "The shield's Hardness grows by 5 every two ranks: 25 at level 17."},
+  {"name": "Roaring Applause", "fields": [{"field": "targeting", "type": "string", "old": "self", "new": "", "result": true}], "note": "The results landed on the caster instead of the target."},
+  {"name": "Honeyed Words", "labels": [["+4 circumstance, deception", "+4 status, deception"], ["SKILL: +4 circumstance, perception", "SKILL: +4 status, deception"]], "note": "A status bonus to Deception, also against others' Perception checks."},
+  {"name": "Illusory Disguise", "labels": [["SKILL: +4 deception", "SKILL: +4 status, deception"]], "names": ["Scroll of Illusory Disguise"], "records": true, "note": "Without a type the bonus stacks with everything."},
+  {"name": "Soothing Spring", "heal": {"add": {"bonus": 0, "dice": "2d8", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": ""}, "new": {"bonus": 0, "dice": "2d8", "dicemod": 0, "dicestat": "sl", "stat": "", "statmult": 1, "type": ""}, "old": {"bonus": 0, "dice": "10d8", "dicemod": 0, "dicestat": "", "stat": "", "statmult": 1, "type": ""}}, "note": "Rolled its healing as damage. Still 10d8 at 4th rank."},
+  {"name": "Howling Blizzard", "half": "reflex", "note": "A basic save: a success takes half damage, not none."},
+  {"name": "Invisibility", "fields": [{"field": "durmod", "type": "number", "old": 10, "new": 1, "unit": "minute"}], "minrank": 4, "note": "From 4th rank on it lasts 1 minute, but doesn't end when the target attacks."},
+  {"name": "Prismatic Wall", "save": "will", "note": "The Will save against the wall's light. The seven layers stay manual."},
+  {"name": "Scroll of Girzanje's March", "labels": [["ATK: 1 status", "ATK: 2 status"], ["SAVE: 1 status, fortitude", "SAVE: 2 status, fortitude"], ["+1 Will vs. mental effects", "SAVE: 2 status, will, mental"]], "rank": 7, "records": true, "note": "+2 at 7th rank; the Will bonus was only a note."},
+  {"name": "Wand of Tailwind", "fields": [{"field": "durmod", "type": "number", "old": 1, "new": 8, "unit": "hour"}], "rank": 2, "records": true, "note": "A 2nd-rank Tailwind lasts 8 hours."},
+  {"name": "Bon Mot", "labels": [["SKILL: -2 perception, status", "PERC: -2 status"], ["SKILL: -3 perception, status", "PERC: -3 status"]], "records": true, "note": "FG reads only PERC on Perception rolls."},
+  {"name": "Darkvision Elixir (Lesser)", "actions": [{"applyusage": 1, "durmod": 10, "durmult": 1, "durunit": "minute", "includeinminlist": 1, "label": "VISION: darkvision", "order": 1, "targeting": "self", "type": "effect"}], "exact": true, "names": ["Darkvision Elixir, lesser", "Darkvision Elixir - Lesser", "Darkvision Elixir (Lesser)"], "records": true, "note": "On the item's own Actions."},
+  {"name": "Caltrops", "actions": [{"applyusage": 1, "durmult": 1, "includeinminlist": 1, "label": "Caltrops; PERS: 1 bleed; SPEED: -5", "order": 1, "type": "effect"}], "records": true, "note": "On the item's own Actions."},
+  {"name": "Majestic Will", "automation": ["[will legendary][EFFECT char SAVERESULT: +1 will, critical-failure][EFFECT char SAVEDAMAGEPER: 50 will, failure]", "[will master][EFFECT char SAVERESULT: +1 will, success]"], "effects": [["SAVERESULT: +1 will, critical-failure", "SAVERESULT: +1 will, success"], ["SAVEDAMAGEPER: 50 will, failure", false]], "kind": "char", "list": "specialabilitylist", "source": ["majestic will"], "note": "A success on a Will save becomes a critical success. FG improved critical failures and halved damage instead."},
+  {"name": "Boots of Bounding (Greater)", "add": "SPEED: +10 item; SKILL: +3 item, high jump; SKILL: +3 item, long jump", "automation": ["", "[EFFECT equip SPEED: +10 item; SKILL: +3 item, high jump; SKILL: +3 item, long jump]"], "equipped": true, "kind": "char", "list": "inventorylist", "source": ["boots of bounding - greater boots of bounding", "boots of bounding, greater", "boots of bounding - greater", "greater boots of bounding"], "speed": true, "note": "FG adds it to the Speed it shows in combat; the Speed box on the sheet stays the same."},
+  {"name": "Bloodline Robe (Imperial)", "add": "SKILL: +2 item, arcana; SKILL: +2 item, society", "automation": ["", "[EFFECT equip SKILL: +2 item, arcana; SKILL: +2 item, society]"], "bloodline": true, "equipped": true, "kind": "char", "list": "inventorylist", "optional": true, "skills": [["Arcana", 2], ["Society", 2]], "source": ["bloodline robe"], "note": "Entered by hand, the +2 also adds to other item bonuses, and those don't stack. Not ticked: as an effect it counts only while you are in the combat tracker."},
+  {"name": "Crafter's Eyepiece (Greater)", "add": "SKILL: +2 item, crafting", "automation": ["", "[EFFECT equip SKILL: +2 item, crafting]"], "equipped": true, "kind": "char", "list": "inventorylist", "optional": true, "skills": [["Crafting", 2]], "source": ["crafter's eyepiece - greater crafter's eyepiece", "crafter's eyepiece - greater", "crafter's eyepiece, greater"], "note": "Entered by hand, the +2 also adds to other item bonuses, for example to Recall Knowledge. Not ticked: as an effect it counts only while you are in the combat tracker."},
+  {"name": "Diplomat's Badge", "add": "SKILL: +1 item, diplomacy", "automation": ["", "[EFFECT equip SKILL: +1 item, diplomacy]"], "equipped": true, "kind": "char", "list": "inventorylist", "optional": true, "skills": [["Diplomacy", 1]], "source": ["diplomat's badge"], "note": "Entered by hand, the +1 also adds to other item bonuses to Diplomacy. Not ticked: as an effect it counts only while you are in the combat tracker."},
+  {"name": "See the Unseen", "duration": {"old": [10, "minute"], "new": [8, "hour"]}, "minrank": 5, "note": "Lasts 8 hours from 5th rank on."},
+  {"name": "Shared Invisibility", "duration": {"old": [10, "minute"], "new": [1, "hour"]}, "minrank": 5, "note": "Lasts 1 hour from 5th rank on."},
+  {"name": "Tangle Vine", "duration": {"old": [1, ""], "new": [2, ""]}, "minlevel": 3, "maxlevel": 6, "note": "Lasts 2 rounds from 2nd rank on (character level 3)."},
+  {"name": "Tangle Vine", "duration": {"old": [[1, ""], [2, ""]], "new": [1, "minute"]}, "minlevel": 7, "note": "Lasts 1 minute from 4th rank on (character level 7)."},
+  {"name": "Illusory Object", "duration": {"old": [10, "minute"], "new": [1, "hour"]}, "labels": [["Illusory Object (Visual Only)", "Illusory Object"]], "minrank": 2, "maxrank": 4, "note": "From 2nd rank on it lasts 1 hour and has sound, smell and touch."},
+  {"name": "Illusory Object", "duration": {"old": [[10, "minute"], [1, "hour"]], "new": [0, ""]}, "labels": [["Illusory Object (Visual Only)", "Illusory Object"]], "minrank": 5, "note": "From 5th rank on it lasts without a limit and has sound, smell and touch."},
+  {"name": "Light", "labels": [["LIGHT: 25 torch", "LIGHT: 20 torch"]], "maxlevel": 6, "note": "Shines 20 feet, and dimly another 20."},
+  {"name": "Light", "labels": [["LIGHT: 25 torch", "LIGHT: 60 torch"], ["LIGHT: 20 torch", "LIGHT: 60 torch"]], "minlevel": 7, "note": "Shines 60 feet from 4th rank on (character level 7), and dimly another 60."},
+  {"name": "Pocket Library", "labels": [["SKILL: 1 status", "SKILL: 2 status"]], "minrank": 3, "maxrank": 5, "note": "+2 at this rank, and usable twice."},
+  {"name": "Pocket Library", "labels": [["SKILL: 1 status", "SKILL: 3 status"]], "minrank": 6, "maxrank": 8, "note": "+3 at this rank, and usable three times."},
+  {"name": "Pocket Library", "labels": [["SKILL: 1 status", "SKILL: 4 status"]], "minrank": 9, "note": "+4 at this rank, and usable four times."},
+];
+// KNOWN_FIXES_END
+
+function plainEntryName(s) {
+  s = String(s || '').replace(/^[\s*]+/, '');
+  let old;
+  do { old = s; s = s.replace(/^\([^()]{1,3}\)\s*/, ''); } while (s !== old);
+  s = s.replace(/\s*\*+\s*$/, '');
+  do { old = s; s = s.replace(/\s*\([^()]*\)\s*$/, ''); } while (s !== old);
+  return s.trim().toLowerCase();
+}
+
+function knownDice(s) {
+  const n = {};
+  for (const m of String(s || '').matchAll(/(\d*)(d\d+)/g)) n[m[2]] = (n[m[2]] ?? 0) + (parseInt(m[1], 10) || 1);
+  return Object.keys(n).sort().map(d => n[d] + d).join('+');
+}
+
+function hasKnownMistake(fix, entry) {
+  const acts = children(entry, 'actions');
+  const lineIs = (l, w) => knownDice(txt(l, 'dice')) === w.dice && txt(l, 'dicestat') === w.dicestat &&
+    num(l, 'dicemod') === w.dicemod && num(l, 'bonus') === w.bonus && txt(l, 'stat') === w.stat &&
+    (txt(l, 'stat') ? num(l, 'statmult', 1) : 1) === w.statmult && txt(l, 'type').toLowerCase() === w.type &&
+    !num(l, 'dicestatmax') && !num(l, 'statmax');
+  const casts = acts.filter(a => txt(a, 'type') === 'cast');
+  if (fix.actions) return !acts.length;
+  if (fix.save && !casts.some(a => txt(a, 'savetype'))) return true;
+  if (fix.half && casts.some(a => txt(a, 'savetype') === fix.half && !txt(a, 'onmissdamage'))) return true;
+  for (const a of acts) {
+    for (const r of fix.lines ?? []) if (children(a, r.list).some(l => lineIs(l, r.old))) return true;
+    if (fix.heal && children(a, 'damagelist').some(l => lineIs(l, fix.heal.old))) return true;
+    if (txt(a, 'type') !== 'effect' || (fix.rank && num(a, 'spellrank') !== fix.rank)) continue;
+    if ((fix.labels ?? []).some(([old]) => txt(a, 'label').includes(old))) return true;
+    for (const r of fix.fields ?? []) {
+      if (r.unit && txt(a, 'durunit') !== r.unit) continue;
+      if (r.result && !txt(a, 'resultstate')) continue;
+      if ((r.type === 'number' ? num(a, r.field) : txt(a, r.field)) === r.old) return true;
+    }
+    if (fix.duration) {
+      const olds = Array.isArray(fix.duration.old[0]) ? fix.duration.old : [fix.duration.old];
+      if (olds.some(([n, u]) => num(a, 'durmod') === n && txt(a, 'durunit') === u)) return true;
+    }
+  }
+  return false;
+}
+
+function knownFixText(fix) {
+  if (fix.actions) return 'It has no actions, so nothing happens when you use it.';
+  if (fix.note) return fix.note;
+  if (fix.save) return `The ${titleCase(fix.save)} save is missing.`;
+  if (fix.labels) return `The effect says "${fix.labels[0][0]}" instead of "${fix.labels[0][1]}".`;
+  return 'Its dice or numbers are wrong.';
+}
+
+// Returns [{ name, text }]; one entry per name.
+function findKnownMistakes(char, fixes = KNOWN_FIXES) {
+  const level = num(char, 'level');
+  const spells = [], records = [];
+  for (const ss of children(char, 'spellset'))
+    for (const l of children(ss, 'levels'))
+      for (const sp of children(l, 'spells')) spells.push([sp, parseInt(l.tagName.replace(/\D/g, '') || '0', 10)]);
+  for (const p of ['featlist', 'inventorylist', 'specialabilitylist']) for (const n of children(char, p)) records.push([n, null]);
+  for (const g of children(char, 'activityset'))
+    for (const sec of children(g, 'sections')) for (const a of children(sec, 'activities')) records.push([a, null]);
+
+  const found = new Map();
+  const add = fix => { if (!found.has(fix.name)) found.set(fix.name, { name: fix.name, text: knownFixText(fix) }); };
+  for (const fix of fixes) {
+    if (level < (fix.minlevel ?? 0) || level > (fix.maxlevel ?? 99)) continue;
+    if (fix.kind === 'char') {
+      if (fix.optional) continue;                 // works when typed in by hand, so no mistake
+      const labels = children(char, 'effects').map(e => txt(e, 'label'));
+      if (children(char, fix.list).some(n => fix.source.includes(txt(n, 'name').toLowerCase()) &&
+            (!fix.equipped || txt(n, 'carried') === '2') &&
+            ((txt(n, 'automation') === fix.automation[0] && !(fix.add && labels.includes(fix.add))) ||
+             (fix.effects ?? []).some(([old]) => labels.includes(old))))) add(fix);
+      continue;
+    }
+    const names = [fix.name, ...(fix.names ?? [])].map(n => n.toLowerCase());
+    const hit = ([n, rank]) => {
+      const raw = txt(n, 'name');
+      if (!(fix.exact ? names.includes(raw.trim().toLowerCase()) : names.map(plainEntryName).includes(plainEntryName(raw)))) return false;
+      if (rank !== null && (rank < (fix.minrank ?? 0) || rank > (fix.maxrank ?? 99))) return false;
+      return hasKnownMistake(fix, n);
+    };
+    const where = fix.actions ? records.filter(([n]) => n.parentNode.tagName === 'inventorylist') : records;
+    if (spells.some(hit) || (fix.records && where.some(hit))) add(fix);
+  }
+  return [...found.values()];
 }
 
 // ── Overlapping bonuses that don't stack ─────────────────────────────────────
@@ -1815,7 +2389,7 @@ function checkBonusStacking(effects, inventory) {
   // which don't match this regex, so they're covered by the effects pass above
   // (no double counting).
   for (const item of inventory)
-    for (const b of item.bonuses) {
+    for (const b of item.tracked ? [] : item.bonuses) {
       const m = b.match(/^\+(\d+)\s+(.+)$/);
       if (!m) continue;
       const target = m[2].replace(/^ft\s+/i, '').trim().toLowerCase();
@@ -1832,10 +2406,10 @@ function checkBonusStacking(effects, inventory) {
     const art   = type === 'item' ? 'an' : 'a';         // "an item" / "a status" / "a circumstance"
     const list  = ss => ss.map(s => `'${s.name}' (+${s.val})`).join(', ');
     if (active.length >= 2) {
-      issues.push(`  ⚠ **${label}**: ${active.length} ${type} bonuses are active but ${type} bonuses don't stack — only the highest applies: ${list(active)}`);
+      issues.push(`  💡 **${label}**: ${active.length} worn or active ${type} bonuses, of which only the highest counts: ${list(active)}`);
     } else {
       const carried = srcs.filter(s => !s.active);
-      issues.push(`  ⚠ **${label}**: has ${art} ${type} bonus from ${list(active)}; ${list(carried)} would grant ${art} ${type} bonus too, but ${carried.length > 1 ? 'are' : 'is'} only carried (not worn/invested) — ${carried.length > 1 ? 'they' : 'it'} wouldn't stack.`);
+      issues.push(`  💡 **${label}**: has ${art} ${type} bonus from ${list(active)}; ${list(carried)} would grant ${art} ${type} bonus too, but ${carried.length > 1 ? 'are' : 'is'} only carried (not worn/invested) — ${carried.length > 1 ? 'they' : 'it'} wouldn't stack.`);
     }
   }
   return issues;
@@ -1876,9 +2450,10 @@ function checkHp(char, abilities) {
   const miscPerLvl  = num(hp, 'miscperlevel');
   const level       = num(char, 'level');
   const conMod      = abilities['constitution']?.bonus ?? 0;
-  const expected    = ancestryHp + (classPerLvl + miscPerLvl + conMod) * level;
+  const extra       = num(hp, 'miscmod') + num(hp, 'ancestrytemp') + num(hp, 'tempmod');
+  const expected    = ancestryHp + (classPerLvl + miscPerLvl + conMod) * level + extra;
   if (expected !== total)
-    return [`  ⚠ HP total **${total}** ≠ expected **${expected}** (${ancestryHp} ancestry + (${classPerLvl} class + ${miscPerLvl} misc + ${conMod} CON) × ${level} levels)`];
+    return [`  ⚠ HP total **${total}** ≠ expected **${expected}** (${ancestryHp} ancestry + (${classPerLvl} class + ${miscPerLvl} misc + ${conMod} CON) × ${level} levels${extra ? ` + ${extra} other` : ''})`];
   return [];
 }
 
@@ -1889,8 +2464,8 @@ function checkArmorCheckPenalty(char, skills) {
   if (penalty >= 0) return [];
   const penalized = skills.filter(s => s.armorPenalized).map(s => s.name);
   return [
-    `  ⚠ Armor check penalty **${penalty}** is active — character does not meet the equipped armor's Strength requirement.`,
-    `  Affected skills (totals already reduced): ${penalized.join(', ')}`,
+    `  ⚠ Armor check penalty **${penalty}** is active: the character doesn't meet the armor's Strength requirement. ` +
+    `Already included in ${penalized.join(', ')}.`,
   ];
 }
 
@@ -2895,37 +3470,6 @@ function automationToHtml(str) {
 //   [SPEED +N]            — Monk Incredible Movement (standalone, not inside EFFECT)
 // AC: bonus syntax not yet confirmed from a real item automation.
 
-function checkMissingAutomation(inventory) {
-  return inventory.flatMap(item => {
-    if (item.automation) return [];
-    if (!item.bonuses.length) return [];
-    if (item.bonuses.some(b => b.includes(':'))) return [];
-
-    let hasUnverified = false;
-    const bits = item.bonuses.flatMap(bonus => {
-      let m = bonus.match(/^\+(\d+) ft Speed$/);
-      if (m) return [`[SPEED +${m[1]}]`];  // confirmed standalone syntax
-      m = bonus.match(/^\+(\d+) (.+)$/);
-      if (m) {
-        const val = m[1], skill = m[2].toLowerCase();
-        if (skill === 'saving throws' || skill === 'saving throw')
-          return [`[EFFECT equip SAVE: +${val} item]`];  // confirmed
-        if (skill === 'ac') {
-          hasUnverified = true;
-          return [`[EFFECT equip AC: +${val} item]`];    // unconfirmed
-        }
-        return [`[EFFECT equip SKILL: +${val} item, ${skill}]`];
-      }
-      return [];
-    });
-
-    if (!bits.length) return [];
-    const automation = bits.join('');
-    const note = hasUnverified ? ' *(AC bonus syntax unconfirmed — verify before use)*' : '';
-    return [`  💡 **${item.name}** has no FG automation. Suggested: \`${automation}\`${note}`];
-  });
-}
-
 // ── Activities with nothing attached ─────────────────────────────────────────
 // An activity's mechanics live in its <actions> node: the roll it makes and the
 // effects it applies per success tier. Fantasy Grounds' library ships the generic
@@ -2943,19 +3487,15 @@ const ACT_CONDITION_RE = /\b(frightened|clumsy|stupefied|drained|enfeebled|sicke
 const ACT_BONUS_RE = /[+-]\d+\s+(?:\w+\s+)?(?:status|circumstance|item)\s+(?:bonus|penalty)/i;
 
 function checkActivityAutomation(activities) {
-  const issues = [];
-  for (const cat of AUTOMATABLE_ACT_CATEGORIES) {
-    const list = Object.values(activities[cat] || {}).flat().filter(a => !a.nActions);
-    const kind = cat.replace(/\s*Activities$/, '').toLowerCase();
-    for (const a of list) {
+  const wants = [], bare = [];
+  for (const cat of AUTOMATABLE_ACT_CATEGORIES)
+    for (const a of Object.values(activities[cat] || {}).flat().filter(a => !a.nActions)) {
       const hit = a.text.match(ACT_CONDITION_RE)?.[1] || (ACT_BONUS_RE.test(a.text) ? 'a bonus or penalty' : null);
-      issues.push(
-        `  💡 **${a.name}** (${kind} activity) has no actions attached — clicking it in Fantasy Grounds ` +
-        `makes no roll and applies no effect.` +
-        (hit ? ` Its text mentions ${hit === 'a bonus or penalty' ? hit : `"${hit}"`}, so it probably wants one.` : '')
-      );
+      if (hit) wants.push(`${a.name} (${hit})`); else bare.push(a.name);
     }
-  }
+  const issues = [];
+  if (wants.length) issues.push(`  💡 Without actions, though the text names an effect that could be added: ${wants.join(', ')}.`);
+  if (bare.length)  issues.push(`  💡 Without actions, which is normal for many: ${bare.join(', ')}.`);
   return issues;
 }
 
@@ -2965,7 +3505,7 @@ function checkActivityAutomation(activities) {
 // getBonusData(rSource, bIsPerception and "PERC" or "SKILL"). So a clause like
 // "SKILL: -2 perception, status" is silently inert: the effect shows on the sheet
 // and never reaches the roll. The working form drops the skill name: "PERC: -2 status".
-function checkPerceptionEffectKey(char) {
+function checkPerceptionEffectKey(char, skipNames = new Set()) {
   const issues = [], seen = new Set();
   for (const el of char.querySelectorAll('label, automation')) {
     const raw = (el.textContent || '').trim();
@@ -2979,6 +3519,7 @@ function checkPerceptionEffectKey(char) {
         const nm = n.querySelector(':scope > name');
         if (nm) owner = (nm.textContent || '').trim();
       }
+      if (skipNames.has(plainEntryName(owner))) continue;      // the known-mistakes check has the exact correction
       const fixed = 'PERC: ' + m[1].replace(/,?\s*\bperception\b\s*,?/i, ' ')
         .replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').replace(/^\s*,|,\s*$/g, '').trim();
       const key = owner + '|' + clause;
@@ -2991,6 +3532,18 @@ function checkPerceptionEffectKey(char) {
     }
   }
   return issues;
+}
+
+// FG's own list of effect words has FHEAL for fast healing; FASTHEAL does nothing.
+function checkUnknownEffectWords(char) {
+  const names = new Set();
+  for (const el of char.querySelectorAll('label, automation')) {
+    if (!/\bFASTHEAL\b/.test(el.textContent || '')) continue;
+    let owner = '';
+    for (let n = el.parentElement; n && !owner; n = n.parentElement) owner = txt(n, 'name');
+    names.add(owner || 'An effect');
+  }
+  return [...names].map(n => `  ⚠ **${n}**: Fantasy Grounds doesn't know \`FASTHEAL\`. Use \`FHEAL\`.`);
 }
 
 // ── Entry names carrying export residue ──────────────────────────────────────
@@ -3007,7 +3560,7 @@ function checkNameArtifacts(char) {
     seen.add(raw);
     const clean = raw.replace(/\\n/g, ' ').replace(/[\w-]+\.xml/gi, ' ').replace(/\s+/g, ' ').trim();
     issues.push(
-      `  ⚠ An entry is stored as \`${raw}\` — the \`${/\\n/.test(raw) ? '\\n' : '.xml'}\` is export residue, ` +
+      `  💡 An entry is stored as \`${raw}\` — the \`${/\\n/.test(raw) ? '\\n' : '.xml'}\` is export residue, ` +
       `not part of the name. It's ignored everywhere in this report, but Fantasy Grounds still shows it; ` +
       `rename the entry to **${clean || '(the real name)'}** to clear it.`
     );
@@ -3177,13 +3730,20 @@ function checkSignatureSpells(char, spellsets) {
     const isClassSet = classNames.some(c => c.includes(sigClass));
     const runs = info.groups.filter(g => g.isRun);
 
-    // 1. Duplicate entries at the same rank ("two at the same level")
-    for (const g of info.groups) {
-      const counts = {};
-      for (const b of g.buckets) counts[b] = (counts[b] ?? 0) + 1;
-      for (const [b, n] of Object.entries(counts))
-        if (n > 1) issues.push(`  ⚠ **${ss.label}**: '${g.name}' is listed ${n}× at rank ${b} — duplicate entry.`);
+    // Ticked in Heightened Cast: count the ticks.
+    if (info.ticks) {
+      if (!isClassSet) continue;
+      const none = [];
+      for (let r = 1; r <= Math.min(info.maxRank, 9); r++) {
+        const names = info.ticks[r] ?? [];
+        if (!names.length) none.push(r);
+        else if (names.length > 1) issues.push(`  ⚠ **${ss.label}**: ${names.length} signature spells ticked at rank ${r} (${names.join(', ')}), but only one is allowed per rank.`);
+      }
+      if (none.length) issues.push(`  ⚠ **${ss.label}**: no signature spell ticked at rank${none.length > 1 ? 's' : ''} ${none.join(', ')}.`);
+      continue;
     }
+
+    // 1. Duplicate entries at the same rank: see checkSpellLists.
 
     // 2. A signature spell can be cast at any rank from its own minimum upward, so
     //    which heightened copies a player keeps is their choice — some take a spell
@@ -3208,9 +3768,9 @@ function checkSignatureSpells(char, spellsets) {
         // e.g. signatures marked by a suffix ("Fireball (S7)") or a single note
         // instead of a heightened copy per rank.
         issues.push(
-          `  ⚠ **${ss.label}**: no signature spells could be detected. ${titleCase(sigClass)}s choose ` +
-          `one signature spell per spell rank, but Fantasy Grounds has no signature marker. If you have ` +
-          `signatures, keep a heightened copy of each at every castable rank so they're recognised here ` +
+          `  💡 **${ss.label}**: no signature spells could be detected. ${titleCase(sigClass)}s choose ` +
+          `one signature spell per spell rank, but Fantasy Grounds has no signature marker. Tick them with the ` +
+          `Heightened Cast extension, or keep a heightened copy of each at every castable rank ` +
           `(see the signature-spell tip in the README).`
         );
       } else {
@@ -3367,7 +3927,9 @@ function checkRepertoireSize(spellsets) {
     // A top rank with fewer slots than the one below it has only just been gained,
     // so a repertoire that hasn't caught up there yet isn't an omission.
     const partialTop = (ss.slots[String(maxRank)] ?? 0) < (ss.slots[String(maxRank - 1)] ?? 0);
+    const offAt = r => blended ? 0 : off.filter(x => x.r === r && !grantTag(x.sp.name)).length;
     const reportable = r => counted[r].length !== width &&
+                            !(counted[r].length < width && counted[r].length + offAt(r) >= width) &&
                             !(counted[r].length < width && r === maxRank && partialTop);
 
     // Signature copies are excluded by being merged into one row, which only works
@@ -3517,31 +4079,68 @@ function checkSpellDcAttribute(char, abilities) {
         ? ` With ${titleCase(expected)} and at least Trained proficiency, the DC should be at least ${10 + level + 2 + expMod} (not ${total}).`
         : ` DC should be ${total - storedMod + expMod} (not ${total}).`;
     }
-    issues.push(`  ⚠ **${label}**: spell DC ${problems.join('; ')}.${fix}`);
+    issues.push(`  ${ambiguous && !physical && !badProf ? '💡' : '⚠'} **${label}**: spell DC ${problems.join('; ')}.${fix}`);
   }
   return issues;
 }
 
+const HEALTH_LEVELS = [
+  ['wrong', 'Wrong: fix these'],
+  ['check', 'Please check'],
+  ['known', 'Known mistakes in the Fantasy Grounds modules'],
+  ['hint',  'Hints'],
+];
+
+// Returns [{ level, title, issues }]: "wrong" is certain from the sheet itself, "check"
+// depends on something the sheet doesn't say, "known" comes from the
+// official modules and not from the player, "hint" needs no action.
 function runConsistencyChecks(char, skills, effects, abilities, inventory, spellsets = []) {
-  const encNode         = char.querySelector(':scope > encumbrance') ?? findPath(char, 'encumbrance');
-  const armorPenalty    = encNode ? num(encNode, 'armorcheckpenalty') : 0;
-  return [
-    ['Skill total mismatches',                                        checkSkillTotals(skills, armorPenalty)],
-    ['Hardcoded misc bonuses (not effect-linked)',                     checkMiscVsEffects(skills, effects)],
-    ['Overlapping bonuses (same type — only the highest applies)',      checkBonusStacking(effects, inventory)],
-    ['Active effects from stowed items',                               checkStowedEffects(char)],
-    ['Effect name mismatches (possible typos)',                        checkEffectSourceNames(char, effects)],
-    ['HP total',                                                       checkHp(char, abilities)],
-    ['Armor check penalty',                                            checkArmorCheckPenalty(char, skills)],
-    ['Missing FG automation (passive bonuses not tracked as effects)', checkMissingAutomation(inventory)],
-    ['Apex item ability boost (no FG automation — manual entry only)',  checkApexAbility(abilities, inventory)],
-    ['Activities with no actions attached',                             checkActivityAutomation(parseActivities(char))],
-    ['Perception effects keyed as SKILL (inert)',                       checkPerceptionEffectKey(char)],
-    ['Entry names carrying export residue',                            checkNameArtifacts(char)],
-    ['Signature spells (spontaneous casters)',                         checkSignatureSpells(char, spellsets)],
-    ['Spells known per rank (spontaneous repertoires)',                checkRepertoireSize(spellsets)],
-    ['Spell DC key attribute (per class/archetype)',                   checkSpellDcAttribute(char, abilities)],
-  ].filter(([, issues]) => issues.length);
+  const encNode      = char.querySelector(':scope > encumbrance') ?? findPath(char, 'encumbrance');
+  const armorPenalty = encNode ? num(encNode, 'armorcheckpenalty') : 0;
+  const feats        = children(char, 'featlist').map(f => txt(f, 'name'));
+  const known        = findKnownMistakes(char);
+  const knownNames   = new Set(known.map(k => plainEntryName(k.name)));
+  const ctx          = { inventory, effects, feats, level: num(char, 'level'), known: knownNames };
+  const misc         = checkSkillMisc(skills, ctx);
+  const lists        = checkSpellLists(char);
+  const focus        = checkFocusPool(char);
+  const all = [
+    ['wrong', 'Skill totals',                      checkSkillTotals(skills, armorPenalty)],
+    ['wrong', 'AC, saves, attacks, proficiency',   checkTotals(char, skills, abilities)],
+    ['wrong', 'HP total',                          checkHp(char, abilities)],
+    ['wrong', 'Skill bonuses',                     misc.wrong],
+    ['check', 'Skill bonuses',                     misc.check],
+    ['check', 'Item bonuses missing on the sheet', checkMissingItemBonuses(char, skills, ctx)],
+    ['check', 'Several bonuses of one type',       checkBonusStacking(effects, inventory)],
+    ['wrong', 'Effects of stowed items',           checkStowedEffects(char)],
+    ['check', 'Effect names (possible typos)',     checkEffectSourceNames(char, effects)],
+    ['wrong', 'Effects that do nothing',           [...checkPerceptionEffectKey(char, knownNames), ...checkUnknownEffectWords(char)]],
+    ['known', '',                                  known.map(k => `**${k.name}**: ${k.text}`)],
+    ['check', 'Skill ranks',                       checkSkillRanks(char, skills)],
+    ['check', 'Armor check penalty',               checkArmorCheckPenalty(char, skills)],
+    ['check', 'Apex item',                         checkApexAbility(abilities, inventory)],
+    ['check', 'Bulk',                              checkBulk(char, abilities, inventory, feats)],
+    ['wrong', 'Worn items',                        checkWornItems(inventory, feats)],
+    ['wrong', 'Spell lists',                       lists.wrong],
+    ['check', 'Spell lists',                       lists.check],
+    ['wrong', 'Focus points',                      focus.wrong],
+    ['check', 'Focus points',                      focus.check],
+    ['wrong', 'Spell DC',                          [...checkSpellDcAttribute(char, abilities), ...checkSpellDcRank(char, feats)]],
+    ['check', 'Signature spells',                  checkSignatureSpells(char, spellsets)],
+    ['check', 'Spells known per rank',             checkRepertoireSize(spellsets)],
+    ['check', 'Listed twice',                      checkDoubles(char)],
+    ['check', 'Old damage types',                  checkOldDamageTypes(char)],
+    ['check', 'Activities without actions',        checkActivityAutomation(parseActivities(char))],
+    ['check', 'Names with export residue',         checkNameArtifacts(char)],
+  ];
+  const out = [];
+  for (const [level] of HEALTH_LEVELS)
+    for (const [own, title, issues] of all) {
+      const mine = issues.filter(i => (i.trim().startsWith('💡') ? 'hint' : own) === level)
+        .map(i => i.trim().replace(/^(?:⚠|💡)\s*/, ''));
+      if (mine.length) out.push({ level, title, issues: mine });
+    }
+  return out;
 }
 
 // ══ Markdown helpers ══════════════════════════════════════════════════════════
@@ -3745,37 +4344,23 @@ function render(char) {
         return /\bSKILL\s*:/i.test(check) && /\buntrained\b/i.test(check);
       }) ?? null)
     : null;
-  // Correct expected bonus: floor(level/2) for levels 1-6, full level for 7+
-  const uiExpectedBonus = basic.level >= 7 ? basic.level : Math.floor(basic.level / 2);
+  const uiExpectedBonus = untrainedImprovBonus(basic.level);
 
   const uiNote = hasUntrainedImprov
     ? (uiEffect
         ? ' **Untrained Improvisation** active via effect (applies automatically to untrained skill rolls).'
         : ' **Untrained Improvisation** active — misc bonus on untrained skills represents level proficiency.')
     : '';
-  out.push(`*Base = proficiency bonus + ability modifier. ⚠ = misc not linked to a tracked effect (hardcoded in FG).${uiNote}*`, '');
+  out.push(`*Base = proficiency bonus + ability modifier. Misc is typed in by hand; effects add to it. ⚠ = no worn item explains it.${uiNote}*`, '');
+  const miscCtx = { inventory, effects, level: basic.level, feats: feats.map(f => f.name) };
   function miscAnnotation(s) {
-    if (s.misc === 0) return '—';
-    const targets = new Set([s.label.toLowerCase(), (s.sublabel||'').toLowerCase(), 'all'].filter(Boolean));
-    let tracked = 0;
-    const names = [];
-    for (const t of targets) {
-      for (const [b, , n] of skillEffs[t] ?? []) {
-        tracked += b;
-        if (n) names.push(n);
-      }
-    }
-    const unique = [...new Set(names)];
-    const unaccounted = s.misc - tracked;
-    // Manual Untrained Improvisation fallback: misc set directly on each untrained skill
-    // (only reached when no SKILL:...untrained effect is found above)
-    if (hasUntrainedImprov && s.proflevel === 'untrained' && unaccounted > 0) {
-      const allNames = [...unique, 'Untrained Improvisation'];
-      return `${sign(s.misc)} (${allNames.join(', ')})`;
-    }
-    if (unaccounted <= 0) return unique.length ? `${sign(s.misc)} (${unique.join(', ')})` : sign(s.misc);
-    if (tracked > 0)      return `${sign(s.misc)} (${unique.join(', ')} + ${sign(unaccounted)} ⚠)`;
-    return `${sign(s.misc)} ⚠`;
+    const fromEffects = [...new Set([...skillKeys(s), 'all'].flatMap(t => skillEffs[t] ?? []).map(([b, , n]) => `${sign(b)} ${n}`))];
+    const eff = fromEffects.length ? ` · effect: ${fromEffects.join(', ')}` : '';
+    if (s.misc === 0) return eff ? eff.slice(3) : '—';
+    const e = explainMisc(s, miscCtx);
+    if (e.kind === 'improv') return `${sign(s.misc)} (Untrained Improvisation${s.misc !== e.improv ? ` + ${e.worn[0]?.name}` : ''})${eff}`;
+    if (e.names.length) return `${sign(s.misc)} (${e.names.join(', ')})${eff}`;
+    return `${sign(s.misc)} ⚠${eff}`;
   }
 
   out.push(mdTable(
@@ -4220,14 +4805,15 @@ function render(char) {
   // ── consistency checks ─────────────────────────────────────────────────────
   out.push('## Data Health', '');
   const checks = runConsistencyChecks(char, skills, effects, abilities, inventory, spellsets);
-  if (!checks.length) {
-    out.push('✓ No issues found.');
-  } else {
-    for (const [title, issues] of checks) {
-      out.push(`### ${title}`, '');
-      for (const issue of issues) out.push(issue, '');
-    }
+  if (!checks.length) out.push('✓ No issues found.');
+  for (const [level, heading] of HEALTH_LEVELS) {
+    const mine = checks.filter(c => c.level === level);
+    if (!mine.length) continue;
+    out.push(`### ${heading} (${mine.reduce((n, c) => n + c.issues.length, 0)})`, '');
+    if (level === 'known') out.push(`Not your mistake: these entries came this way from the official modules. The [Character Fixes extension](${CHARACTER_FIXES_URL}) shows old and new values and corrects them in Fantasy Grounds with \`/fix\`.`, '');
+    for (const c of mine) out.push(...(c.title ? [`**${c.title}**`, ''] : []), ...c.issues.map(i => `- ${i}`), '');
   }
+  if (!RULES) out.push('', '*This page checks what the sheet itself can show. It doesn\'t know the rules for feats, prerequisites or choices per level.*', '');
 
   return out.join('\n');
 }
@@ -4336,7 +4922,7 @@ function makeSortable() {
 // re-parents the already-linkified DOM (event delegation on #rendered survives).
 function buildSection(headingEl, level, contentNodes) {
   const det = document.createElement('details');
-  det.open = true;
+  det.open = !/^Hints \(\d+\)$/.test(headingEl.textContent.trim());   // Data Health: hints start folded
   det.className = `sec sec-h${level}`;
   const sum = document.createElement('summary');
   sum.textContent = headingEl.textContent;
@@ -4408,6 +4994,7 @@ const TAB_GROUPS = [
   ['Gear',             ['currency', 'equipment']],
   ['Buffs & Consumables', ['buffs & consumables']],
   ['Data Health',      ['data health']],
+  ['Rules',            ['rules lookup']],           // only with the rules data, see below
 ];
 
 function makeTabs() {
@@ -5403,6 +5990,7 @@ function showGlossPopup(anchor, evt) {
 const glossModal = document.getElementById('gloss-modal');
 
 function openGlossModal(key) {
+  ruleRun++;                       // a rule still loading must not replace this entry
   const e = GLOSSARY.get(key);
   if (!e) return;
   const content = document.getElementById('gloss-modal-content');
@@ -5495,6 +6083,206 @@ glossModal.addEventListener('click', e => {
     e.preventDefault();
     openGlossModal(a.dataset.key);
   }
+});
+
+// ══ Rules data (optional) ════════════════════════════════════════════════════
+// Opened through pf2e-mcp-web (https://github.com/mbastian71/pf2e-mcp), the page can ask that program on the same
+// computer about the rules. Opened any other way, RULES stays null and nothing below runs. What the sheet itself can
+// show is checked above, in this page; what needs rules is checked there, so no check exists twice.
+let RULES = null;      // the answer of api/status
+let rulesRun = 0;      // answers for a character that is no longer open are dropped
+
+async function askRules(path, options) {
+  let res;
+  try { res = await fetch('api/' + path, { cache: 'no-store', ...options }); }
+  catch { throw new Error('pf2e-mcp-web isn\'t running any more. Start it again, then reload this page.'); }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
+}
+
+async function findRulesData() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const s = await askRules('status');
+    if (s.app === 'pf2e-mcp') RULES = s;
+  } catch {}                     // an ordinary web server: no rules data
+}
+
+const make = (tag, text = '', cls = '') => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+
+function h2Section(title) {
+  return [...document.querySelectorAll('#rendered details.sec-h2')]
+    .find(d => d.querySelector(':scope > summary').textContent.trim().toLowerCase() === title);
+}
+
+function rulesFold(title, open) {
+  const det = make('details', '', 'sec sec-h3');
+  det.open = open;
+  det.append(make('summary', title));
+  return det;
+}
+
+function rulesList(into, title, lines) {
+  if (!lines.length) return;
+  const p = make('p'), ul = make('ul');
+  p.append(make('strong', title));
+  for (const [name, rest] of lines) {
+    const li = make('li');
+    if (name) li.append(make('strong', name), rest ? `: ${rest}` : '');
+    else li.append(rest);
+    ul.append(li);
+  }
+  into.append(p, ul);
+}
+
+// The value Character Fixes writes, although the module still has the mistake: that is no outdated copy.
+function isCorrected(e) {
+  const flat = s => s.trim().replace(/\s+/g, ' ');
+  return KNOWN_FIXES.some(f => f.automation && [f.name, ...(f.source ?? [])].some(n => plainEntryName(n) === plainEntryName(e.name)) &&
+    flat(e.detail).startsWith(`sheet: ${flat(f.automation.at(-1))} | `));
+}
+
+// Adds "Compared with the rules data" to Data Health, and to the Markdown.
+async function compareWithRules() {
+  const run = ++rulesRun, sec = h2Section('data health');
+  if (!sec) return;
+  const busy = make('p', 'Comparing with the rules data …');
+  const hints = [...sec.querySelectorAll('details')].find(d => /^Hints \(/.test(d.querySelector('summary').textContent));
+  if (hints) hints.before(busy); else sec.append(busy);
+  let r;
+  try {
+    r = await askRules('check', { method: 'POST', body: new XMLSerializer().serializeToString(currentChar) });
+  } catch (e) {
+    if (run === rulesRun) busy.textContent = `The comparison with the rules data failed: ${e.message}`;
+    return;
+  }
+  if (run !== rulesRun) return;
+  const { groups, both, elsewhere } = r.outdated;
+  const line = e => [e.name, e.detail + (e.places.length ? ` (${e.places.join(', ')})` : '')];
+  const gear = groups.old.filter(e => e.kind === 'item'), old = groups.old.filter(e => e.kind !== 'item');
+  const main = [
+    ['Feats that don\'t fit', r.feats.findings.map(f => [f.feat, f.problem + (f.certain ? '' : '. Is there a rule that allows it?')])],
+    ['Not as in the current module', [...groups.automation.filter(e => !isCorrected(e)).map(line), ...groups.actions.map(e => [e.name, 'no rolls or effects to click, the module has some'])]],
+    ['From before the Remaster', old.map(line)],
+    ['Possibly an older version', groups.check.map(line)],
+    ['Old and new version both on the sheet', both.map(b => ['', b])],
+  ];
+  const n = main.reduce((a, [, l]) => a + l.length, 0);
+  const det = rulesFold(`Compared with the rules data (${n})`, true);
+  if (r.warning) det.append(make('p', r.warning));
+  if (!n) det.append(make('p', '✓ Nothing found.'));
+  for (const [title, lines] of main) rulesList(det, title, lines);
+  if (main[1][1].length)
+    det.append(make('p', 'A sheet keeps the copy it was given. To update an entry, delete it and add it again from the module, or use /fix from Character Fixes. Remove a bonus you typed in by hand first, or it counts twice.'));
+
+  const more = rulesFold('Compared with the rules data: details', false);
+  rulesList(more, 'Spell actions differ from the module: an older copy, or corrected on purpose', groups.spells.map(line));
+  rulesList(more, 'Prerequisites to read yourself', r.feats.unchecked.map(u => [u.feat, u.prerequisite]));
+  rulesList(more, 'Feats without a record: from another book, homebrew or spelled differently', (r.feats.unknown ?? []).map(f => ['', f]));
+  rulesList(more, 'Corrected by Character Fixes, the module still has the mistake', groups.automation.filter(isCorrected).map(e => ['', e.name]));
+  rulesList(more, 'Gear from before the Remaster', gear.map(line));
+  rulesList(more, 'From before the Remaster, nothing newer known: fine if your group allows it', groups.kept.map(line));
+  const books = Object.entries(elsewhere).map(([b, k]) => `${b} ${k}`).join(', ');
+  if (books) more.append(make('p', `Not compared, because the free modules don't have them, number per book: ${books}.`));
+  busy.replaceWith(det, more);
+  currentMd += `\n\n## Compared with the rules data\n` + main.filter(([, l]) => l.length)
+    .map(([title, l]) => `\n**${title}**\n\n${l.map(([a, b]) => `- ${[a && `**${a}**`, b].filter(Boolean).join(': ')}`).join('\n')}\n`).join('') + (n ? '' : '\n✓ Nothing found.\n');
+  document.getElementById('raw-pre').textContent = currentMd;
+}
+
+// The "Rules" tab: search, and read a record.
+const lastSearch = { q: '', type: '' };   // kept when the sheet is drawn again
+let ruleRun = 0, searchRun = 0;            // only the newest answer is shown
+const RULE_TYPES = [['', 'Everything'], ['spell', 'Spells'], ['feat', 'Feats'], ['equipment', 'Equipment'], ['weapon', 'Weapons'], ['armor', 'Armor'],
+  ['consumable', 'Consumables'], ['action', 'Actions'], ['condition', 'Conditions']];
+
+function fillRulesLookup() {
+  const sec = h2Section('rules lookup');
+  if (!sec) return;
+  const bar = sec.closest('.tab-panel')?.querySelector('.tab-search-bar');
+  if (bar) bar.style.display = 'none';           // it filters a character's entries, and there are none here
+  const form = make('form', '', 'rules-form'), input = make('input'), type = make('select'), go = make('button', 'Search', 'btn');
+  input.type = 'search'; input.placeholder = 'Name or words from the text…'; input.setAttribute('aria-label', 'Search the rules');
+  type.setAttribute('aria-label', 'Kind of record');
+  for (const [v, t] of RULE_TYPES) { const o = make('option', t); o.value = v; type.append(o); }
+  form.append(input, type, go);
+  const out = make('div', '', 'rules-results');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    const run = ++searchRun;
+    lastSearch.q = input.value; lastSearch.type = type.value;
+    out.replaceChildren(make('p', 'Searching …'));
+    try {
+      const q = new URLSearchParams({ q: input.value.trim(), type: type.value });
+      const { results } = await askRules('search?' + q);
+      if (run !== searchRun) return;
+      const ul = make('ul');
+      for (const r of results) {
+        const li = make('li');
+        const link = (name, type) => {
+          const b = make('button', name, 'rule-link');
+          b.type = 'button';
+          b.addEventListener('click', () => openRule(name, type));
+          return b;
+        };
+        if (r.old_name) {                        // opened by the old name: that leads to the new record
+          li.append(link(r.old_name, ''), ` ${r.status} in the Remaster${r.new_name ? `, now ${r.new_name}` : ''}`);
+        } else {
+          li.append(link(r.name, r.type), ` ${r.type}${r.level != null ? ` ${r.level}` : ''} · ${r.book}${r.remaster ? '' : ' · before the Remaster'}`);
+        }
+        ul.append(li);
+      }
+      out.replaceChildren(...(results.some(r => r.partial_match) ? [make('p', 'No record has all these words. The closest ones:')] : []), ul);
+    } catch (err) { if (run === searchRun) out.replaceChildren(make('p', err.message)); }
+  });
+  const n = Object.values(RULES.records).reduce((a, b) => a + b, 0);
+  sec.append(make('p', `${n.toLocaleString('en')} records from Foundry VTT and the free Fantasy Grounds modules, on this computer.`), form, out);
+  if (RULES.warning) sec.append(make('p', RULES.warning));
+  if (lastSearch.q) { input.value = lastSearch.q; type.value = lastSearch.type; form.requestSubmit(); }
+}
+
+// Shows the records with this name in the entry window. fallback: a link for when there is none.
+async function openRule(name, type = '', fallback = '') {
+  const run = ++ruleRun, content = document.getElementById('gloss-modal-content');
+  document.getElementById('gloss-modal-edit-area').innerHTML = '';
+  content.replaceChildren(make('p', 'Loading …'));
+  if (!glossModal.open) glossModal.showModal();
+  try {
+    const r = await askRules('rule?' + new URLSearchParams({ name, type }));
+    if (run !== ruleRun) return;
+    const parts = r.changes.map(c => make('p', `${c.old_name}: ${c.status} in the Remaster${c.new_name ? `, now ${c.new_name}` : ''}.`));
+    for (const x of r.records) {
+      const head = make('div', '', 'gp-head'), body = make('div', '', 'gp-body');
+      head.append(make('span', x.name, 'gp-name'), make('span', `${x.type}${x.level != null ? ` ${x.level}` : ''}`, 'gp-kind'));
+      for (const t of (x.text || 'No text.').split(/\n+/)) if (t.trim()) body.append(make('p', t.trim()));
+      parts.push(head, make('div', [x.book, x.rarity && x.rarity !== 'common' ? x.rarity : '', x.traits, x.remaster ? '' : 'before the Remaster'].filter(Boolean).join(' · '), 'gp-meta'), body);
+    }
+    content.replaceChildren(...parts);
+  } catch (e) {
+    if (run !== ruleRun) return;
+    content.replaceChildren(make('p', e.message));
+    if (fallback) {
+      const a = make('a', 'Search Archives of Nethys ↗', 'aon');
+      a.href = fallback; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      content.append(a);
+    }
+  }
+  glossModal.scrollTop = 0;
+}
+
+// Spells of staves and wands: read them here instead of going to the website.
+document.getElementById('rendered').addEventListener('click', e => {
+  const a = e.target.closest('a.aon');
+  if (!a || !RULES || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  openRule(new URL(a.href).searchParams.get('q') || a.textContent, 'spell', a.href);
 });
 
 // ══ UI ════════════════════════════════════════════════════════════════════════
@@ -5619,7 +6407,7 @@ function processXmlText(xmlText, fileName) {
       currentMd = render(char);
 
       document.getElementById('filename-label').textContent = fileName;
-      document.getElementById('rendered').innerHTML = sanitizeHtml(marked.parse(currentMd));
+      document.getElementById('rendered').innerHTML = sanitizeHtml(marked.parse(currentMd + (RULES ? '\n\n## Rules Lookup\n' : '')));
       makeSortable();
       GLOSSARY = buildGlossary(char, parseSkills(char));
       GLOSS_RE = null;
@@ -5630,6 +6418,7 @@ function processXmlText(xmlText, fileName) {
       makeTabs();
       makeSpellSubTabs();
       makeSearchBars();
+      if (RULES) { fillRulesLookup(); compareWithRules(); }
       wrapTables();
       if (searchGlobal) applyFilters();
       document.getElementById('btn-collapse').textContent = 'Collapse all';
@@ -5829,7 +6618,7 @@ function rerender() {
   // Preserve the active tab across re-render
   const activeIdx = document.querySelector('#rendered .tab-btn.active')?.dataset.tab ?? '0';
   currentMd = render(currentChar);
-  document.getElementById('rendered').innerHTML = sanitizeHtml(marked.parse(currentMd));
+  document.getElementById('rendered').innerHTML = sanitizeHtml(marked.parse(currentMd + (RULES ? '\n\n## Rules Lookup\n' : '')));
   makeSortable();
   GLOSSARY = buildGlossary(currentChar, parseSkills(currentChar));
   GLOSS_RE = null;
@@ -5842,6 +6631,7 @@ function rerender() {
   // Rebuild per-tab search bars (tab panels are new DOM nodes after rerender)
   Object.keys(tabFilters).forEach(k => delete tabFilters[k]);
   makeSearchBars();
+  if (RULES) { fillRulesLookup(); compareWithRules(); }
   applyFilters();
   document.getElementById('btn-collapse').textContent = 'Collapse all';
   document.getElementById('raw-pre').textContent = currentMd;
@@ -6040,8 +6830,9 @@ function isValidFgXml(text) {
 }
 
 function fgName(text, fallback) {
-  const m = text.match(/<name\s+type="string">([^<]+)<\/name>/);
-  return m ? m[1].trim() : fallback;
+  // The character's own name, not the first <name> in the file: that belongs to an activity.
+  const c = new DOMParser().parseFromString(text, 'application/xml').querySelector('character');
+  return (c && txt(c, 'name')) || fallback;
 }
 
 function renderExportsUI() {
@@ -6116,8 +6907,8 @@ document.getElementById('folder-input').addEventListener('change', e => {
   e.target.value = '';   // allow re-selecting the same files later
 });
 
-// On load: try auto-discovery; if nothing is found, offer the folder button.
-loadSpellLibrary().then(discoverExports).then(found => {
+// On load: look for the rules data, then try auto-discovery; if nothing is found, offer the folder button.
+findRulesData().then(loadSpellLibrary).then(discoverExports).then(found => {
   if (!found) document.getElementById('btn-exports-folder').hidden = false;
 });
 </script>

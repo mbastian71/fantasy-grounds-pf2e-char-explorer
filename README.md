@@ -23,27 +23,32 @@ Everything runs locally in your browser. Nothing is uploaded anywhere.
   each tab (spells, feats, equipment, …) has its own filter bar with structured
   filters — by trait, save, rank, duration, gear type, and free text — so you can
   answer "which of my spells need a Reflex save?" in a couple of clicks.
-- **Limited analysis — a "Data Health" report.** After rendering, it audits the sheet
-  and reports issues it can detect, including:
-  - **Missing FG automation** — worn/passive items whose bonuses aren't tracked as
-    effects, with a suggested automation string to paste back into Fantasy Grounds.
-  - **Skill total mismatches** and **hardcoded misc bonuses** not linked to any effect.
-  - **Non-stacking item bonuses** (same skill, or among worn items per their text).
-  - **Active effects from stowed items** and **effect-name typos** that won't match.
-  - **HP** and **armor check penalty** sanity checks.
-  - **Signature spell** coverage/duplication for spontaneous casters, and **spells
-    known per rank** for spontaneous repertoires.
-  - **Apex item** ability boosts — Fantasy Grounds can't automate ability scores, so
-    the boost is only ever typed in by hand and easily forgotten.
+- **A "Data Health" report** that looks for mistakes on the sheet, sorted by how sure it is:
+  - **Wrong: fix these.** AC, saves, attacks, HP, skills and proficiency that don't add up; the same
+    bonus typed in *and* given by an effect (Fantasy Grounds adds both); more prepared spells than
+    slots; spells below their own rank; focus points or spell DCs that don't fit; more than 10
+    invested items or two in one place; effects that do nothing.
+  - **Please check.** Bonuses nothing explains, worn items whose bonus is missing, Bulk, signature
+    spells, spells known per rank, legendary skills, entries listed twice, old damage types.
+  - **Known mistakes in the Fantasy Grounds modules.** 35 spells, items and feats whose dice,
+    duration or effect are wrong in the official modules. The
+    [Character Fixes extension](https://github.com/mbastian71/fg-pf2e-character-fixes) corrects
+    them with `/fix`. The list comes from the characters of one group, so it isn't complete.
+  - **Hints**, folded away: nothing to fix, but good to know.
 
-  It won't catch everything — it's a helper, not a rules engine — but it surfaces the
-  common bookkeeping mistakes that quietly break a sheet.
+  These checks need no rules data. That also means they can't judge feats, prerequisites or
+  choices per level; see the next point.
+- **With rules data (optional).** Opened through `pf2e-mcp-web`, a command of
+  [pf2e-mcp](https://github.com/mbastian71/pf2e-mcp#without-an-ai), Data Health also compares the
+  sheet with the rules: feats whose level or prerequisites don't fit, entries older than the
+  current module or from before the Remaster. A **Rules** tab looks up spells, feats and items,
+  and the spells of staves and wands open right there. It runs on your own computer, without an
+  AI. To judge a whole build, let an AI assistant audit the export with the same project.
 - **Automation helper.** A guided builder writes Fantasy Grounds effect/automation
   strings for you — skill, save, AC, initiative, attack, damage, spell-DC and
   resistance bonuses, plus speed, senses and HP — with a live preview of the exact
-  string. Edit an item's automation, then download the modified `.xml` to re-import
-  into Fantasy Grounds, so the fixes the Data Health report suggests are a couple of
-  clicks away rather than hand-typed.
+  string. Edit an item's automation, then download the modified `.xml` to re-import into
+  Fantasy Grounds. Don't add automation for a bonus you already typed in: it would count twice.
 - **View or export.** Read it in the browser, flip to raw Markdown, or download the
   sheet as `.md` / the (optionally edited) `.xml`.
 
@@ -57,20 +62,23 @@ Open `char_explorer.html` and load a character one of these ways:
   to the HTML file:
   - Served over http (e.g. `python -m http.server`, then open `http://localhost:8000/char_explorer.html`),
     the tool auto-discovers valid characters in `exports/` and opens the first one.
+  - Through `pf2e-mcp-web /path/to/char_explorer.html`: the same, plus the rules data.
   - Opened directly as a `file://` double-click, click **Load from exports folder…**
     and pick the folder.
 
 To export from Fantasy Grounds: open the **Characters** list, right-click your
 character and choose **Export** (or use `/exportchar` in chat).
 
-> The `exports/` folder is git-ignored — your character files stay local and are
-> never committed.
+> The `exports/` folder is git-ignored, so your character files stay local. The one exception is
+> `exports/Tevok.xml`, the sample character.
 
 ## Tip: signature spells (spontaneous casters)
 
-Fantasy Grounds has **no marker for signature spells**, so this tool infers them from
-how you list your spells — and how you list them decides whether you get a clean
-overview or a scattered mess.
+Fantasy Grounds has **no marker for signature spells**. If you use the
+[Heightened Cast extension](https://github.com/mbastian71/fg-pf2e-player-extensions), tick your
+signature spells there: this tool reads the ticks, and you need nothing else from this section.
+
+Without it, the tool infers them from how you list your spells.
 
 **Do this** (the standard FG workaround): keep a **heightened copy of each signature
 spell at every castable rank**. For example, a signature *Fireball* known at rank 3
@@ -83,15 +91,12 @@ row with a rank-range badge** (e.g. `Fireball  [ranks 3–7]`), and the **Data H
 check warns you if a rank is missing or if two different signatures collide at the
 same rank.
 
-**Avoid these** — they defeat detection and leave your signatures as unrelated rows:
+A rank in the name is fine: `Heal Rank 5` or `Heal Grad 5` counts as *Heal*. A number in the tag says
+at which rank you took the signature: `Heal Rank 5 (S2)`.
 
-- **Baking the rank into the name** — `Summon Animal Grad 3`, `Heal Grad 5`. Because
-  each name differs, the copies can't be grouped. Use the *same* spell name on every
-  copy and let the rank (slot level) do the work.
-- **A single entry with a trailing rank suffix** — `Shock to the System (S7)`,
-  `Ferrous Form (S8)`. One entry can't show coverage across ranks; the tool only
-  merges an actual per-rank run, and a trailing `(S7)` isn't stripped the way a
-  leading `(S)` is.
+**Avoid these**, they can't be recognised:
+
+- **Copies with gaps between the ranks**, unless they carry a tag such as `(S2)`.
 - **A lone placeholder entry** named e.g. `Signature Spells`. It's just a note — the
   tool has nothing to group.
 
@@ -162,8 +167,8 @@ The file is git-ignored because it copies your module content, so please don't p
 
 ## Caveats — please read
 
-- **This is purely vibe-coded.** It was thrown together for personal use, without
-  much in the way of tests or rigor. Expect rough edges.
+- **This is purely vibe-coded**, for personal use. Only the Data Health checks have tests:
+  `python3 tests/run.py` runs them on invented characters in a headless Chrome or Chromium.
 - **Pathfinder 2e Remastered only.** It targets the Pathfinder Second Edition
   *Remastered* ruleset and assumes that data shape. Other systems and pre-Remaster
   content are not supported.
